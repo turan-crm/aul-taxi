@@ -147,7 +147,7 @@ create or replace function public.driver_register(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_user_id uuid;
@@ -225,7 +225,7 @@ create or replace function public.driver_login(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_clean_phone text := regexp_replace(coalesce(p_phone, ''), '\D', '', 'g');
@@ -288,7 +288,7 @@ create or replace function public.driver_resubmit(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_driver public.drivers%rowtype;
@@ -347,7 +347,7 @@ returns jsonb
 language sql
 security definer
 stable
-set search_path = public
+set search_path = public, extensions
 as $$
   select jsonb_build_object(
     'id', d.id,
@@ -375,7 +375,7 @@ create or replace function public.upsert_place_usage(
 returns public.places
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_clean_title text := trim(coalesce(p_title, ''));
@@ -544,7 +544,7 @@ returns void
 language plpgsql
 security definer
 stable
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if p_token is null or not exists (
@@ -567,7 +567,7 @@ create or replace function public.portal_login(
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_raw_login text := trim(coalesce(p_login, ''));
@@ -617,7 +617,7 @@ create or replace function public.admin_logout(p_token uuid)
 returns void
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   delete from public.admin_sessions where token = p_token;
 $$;
@@ -628,7 +628,7 @@ returns jsonb
 language plpgsql
 security definer
 stable
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -667,7 +667,7 @@ create or replace function public.admin_moderate_driver(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -698,7 +698,7 @@ create or replace function public.admin_set_driver_approval(
 returns boolean
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select public.admin_moderate_driver(
     p_token,
@@ -718,7 +718,7 @@ create or replace function public.admin_update_settings(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -747,7 +747,7 @@ create or replace function public.admin_update_place(
 returns public.places
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_place public.places%rowtype;
@@ -775,7 +775,7 @@ create or replace function public.admin_delete_place(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -790,7 +790,7 @@ returns jsonb
 language plpgsql
 security definer
 stable
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -860,7 +860,7 @@ create or replace function public.increment_ad_click(p_ad_id uuid)
 returns void
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   update public.ads
   set clicks_count = clicks_count + 1
@@ -873,7 +873,7 @@ returns setof public.ads
 language plpgsql
 security definer
 stable
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
@@ -896,7 +896,7 @@ create or replace function public.admin_create_ad(
 returns public.ads
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_ad public.ads%rowtype;
@@ -932,7 +932,7 @@ create or replace function public.admin_update_ad(
 returns public.ads
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_ad public.ads%rowtype;
@@ -959,7 +959,7 @@ create or replace function public.admin_delete_ad(
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   perform public.assert_admin_token(p_token);
