@@ -152,6 +152,7 @@ export function App() {
 
   // Ride options
   const [rideScope, setRideScope] = useState<RideScope>('district');
+  const [openSettlementPicker, setOpenSettlementPicker] = useState<'A' | 'B' | null>(null);
   const [rideFormat, setRideFormat] = useState<RideFormat>(1);
   const [customPrice, setCustomPrice] = useState<string | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
@@ -605,6 +606,7 @@ export function App() {
     setFromSettlementId(id);
     setFromCoords(coords);
     setCustomPrice(null);
+    setOpenSettlementPicker(null);
     flyTo(coords, 14);
   };
 
@@ -615,6 +617,7 @@ export function App() {
     setToSettlementId(id);
     setToCoords(coords);
     setCustomPrice(null);
+    setOpenSettlementPicker(null);
     setPinMode(null);
     setFitBoundsTrigger((n) => n + 1);
   };
@@ -1036,11 +1039,8 @@ export function App() {
           </div>
         ) : (
           <div className="space-y-3 pb-1">
-            <div className="flex items-center justify-between gap-2">
-              <h1 className="text-[17px] font-extrabold tracking-tight text-[#111827]">
-                {t.tagline}
-              </h1>
-              {rideScope === 'district' && route && (
+            {rideScope === 'district' && route && (
+              <div className="flex justify-end">
                 <div className="flex items-center gap-2 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#059669]">
                   <span className="inline-flex items-center gap-1">
                     <Route className="h-3 w-3" />
@@ -1052,14 +1052,17 @@ export function App() {
                     {formatDuration(route.durationMin, lang)}
                   </span>
                 </div>
-              )}
-            </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gray-100 p-1">
               <button
                 id="btn-scope-district"
                 type="button"
-                onClick={() => handleScopeChange('district')}
+                onClick={() => {
+                  setOpenSettlementPicker(null);
+                  handleScopeChange('district');
+                }}
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'district'
                     ? 'bg-white text-[#10B981] shadow-sm'
@@ -1071,7 +1074,10 @@ export function App() {
               <button
                 id="btn-scope-village"
                 type="button"
-                onClick={() => handleScopeChange('village')}
+                onClick={() => {
+                  setOpenSettlementPicker(null);
+                  handleScopeChange('village');
+                }}
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'village'
                     ? 'bg-white text-[#10B981] shadow-sm'
@@ -1082,35 +1088,34 @@ export function App() {
               </button>
             </div>
 
-            {/* Точка А: выбор населённого пункта из списка + GPS + ориентир снизу */}
+            {/* Точка А: встроенный список на сайте + GPS + ориентир снизу */}
             <div className="space-y-2">
               <div className="flex items-center gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/45 px-3 py-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
                   <span className="h-2 w-2 rounded-full bg-white" />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#059669]">
-                    {t.fromLabel} · {t.selectSettlementLabel}
+                <button
+                  id="select-from-settlement"
+                  type="button"
+                  onClick={() =>
+                    setOpenSettlementPicker((prev) => (prev === 'A' ? null : 'A'))
+                  }
+                  className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#059669]">
+                      {t.fromLabel} · {t.selectSettlementLabel}
+                    </div>
+                    <div className="truncate text-[15px] font-bold text-[#111827]">
+                      {displayFromName}
+                    </div>
                   </div>
-                  <div className="relative flex items-center">
-                    <select
-                      id="select-from-settlement"
-                      value={fromSettlementId}
-                      onChange={(e) => handleSelectFromSettlement(e.target.value)}
-                      className="w-full appearance-none bg-transparent pr-6 text-[15px] font-bold text-[#111827] focus:outline-none"
-                    >
-                      {(rideScope === 'village'
-                        ? villageSettlements
-                        : SAURAN_SETTLEMENTS
-                      ).map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {lang === 'kk' ? s.nameKk : s.nameRu}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-0 h-4 w-4 text-[#059669]" />
-                  </div>
-                </div>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-[#059669] transition-transform ${
+                      openSettlementPicker === 'A' ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
                 <button
                   id="btn-locate-me"
                   type="button"
@@ -1123,6 +1128,37 @@ export function App() {
                   <Navigation className="h-4 w-4" strokeWidth={2.2} />
                 </button>
               </div>
+
+              {openSettlementPicker === 'A' && (
+                <div
+                  id="list-from-settlement"
+                  className="max-h-56 overflow-y-auto rounded-2xl border border-[#10B981]/25 bg-white p-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.12)]"
+                >
+                  <div className="grid grid-cols-1 gap-1">
+                    {(rideScope === 'village'
+                      ? villageSettlements
+                      : SAURAN_SETTLEMENTS
+                    ).map((s) => {
+                      const active = s.id === fromSettlementId;
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() => handleSelectFromSettlement(s.id)}
+                          className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
+                            active
+                              ? 'bg-[#ECFDF5] text-[#059669]'
+                              : 'text-[#111827] hover:bg-gray-50 active:bg-gray-100'
+                          }`}
+                        >
+                          <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
+                          {active && <Check className="h-4 w-4 shrink-0 text-[#10B981]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
@@ -1163,9 +1199,16 @@ export function App() {
                   </button>
                 </div>
 
-                {/* Точка Б: выбор населённого пункта из списка + ориентир снизу */}
+                {/* Точка Б: встроенный список на сайте + ориентир снизу */}
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
+                  <button
+                    id="select-to-settlement"
+                    type="button"
+                    onClick={() =>
+                      setOpenSettlementPicker((prev) => (prev === 'B' ? null : 'B'))
+                    }
+                    className="flex w-full items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 text-left transition focus:border-[#10B981] focus:bg-white"
+                  >
                     <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#111827]">
                       <span className="h-2 w-2 rounded-[2px] bg-white" />
                     </span>
@@ -1173,23 +1216,46 @@ export function App() {
                       <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                         {t.toLabel} · {t.selectSettlementLabel}
                       </div>
-                      <div className="relative flex items-center">
-                        <select
-                          id="select-to-settlement"
-                          value={toSettlementId}
-                          onChange={(e) => handleSelectToSettlement(e.target.value)}
-                          className="w-full appearance-none bg-transparent pr-6 text-[15px] font-bold text-[#111827] focus:outline-none"
-                        >
-                          {SAURAN_SETTLEMENTS.map((s) => (
-                            <option key={s.id} value={s.id}>
-                              {lang === 'kk' ? s.nameKk : s.nameRu}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute right-0 h-4 w-4 text-gray-400" />
+                      <div className="truncate text-[15px] font-bold text-[#111827]">
+                        {lang === 'kk' ? toSettlement.nameKk : toSettlement.nameRu}
                       </div>
                     </div>
-                  </div>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${
+                        openSettlementPicker === 'B' ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+
+                  {openSettlementPicker === 'B' && (
+                    <div
+                      id="list-to-settlement"
+                      className="max-h-56 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.12)]"
+                    >
+                      <div className="grid grid-cols-1 gap-1">
+                        {SAURAN_SETTLEMENTS.map((s) => {
+                          const active = s.id === toSettlementId;
+                          return (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => handleSelectToSettlement(s.id)}
+                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
+                                active
+                                  ? 'bg-[#ECFDF5] text-[#059669]'
+                                  : 'text-[#111827] hover:bg-gray-50 active:bg-gray-100'
+                              }`}
+                            >
+                              <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
+                              {active && (
+                                <Check className="h-4 w-4 shrink-0 text-[#10B981]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
