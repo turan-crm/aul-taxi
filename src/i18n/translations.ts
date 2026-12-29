@@ -223,6 +223,22 @@ export interface Translations {
   chatClosedBanner: string;
   chatQuickPassenger: string[];
   chatQuickDriver: string[];
+  // Install PWA gate
+  pwaGateBanner: string;
+  pwaGateButton: string;
+  pwaModalTitle: string;
+  pwaModalDesc: string;
+  pwaInstallNowBtn: string;
+  pwaInstalledHint: string;
+  pwaAndroidTitle: string;
+  pwaAndroidStep1: string;
+  pwaAndroidStep2: string;
+  pwaAndroidStep3: string;
+  pwaIosTitle: string;
+  pwaIosStep1: string;
+  pwaIosStep2: string;
+  pwaIosStep3: string;
+  pwaJustViewMap: string;
   // Misc
   sheetExpand: string;
   sheetCollapse: string;
@@ -449,6 +465,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     chatClosedBanner: 'Сапар аяқталды, чат жабық',
     chatQuickPassenger: ['Шығып жатырмын', 'Қай жердесіз?', 'Рақмет'],
     chatQuickDriver: ['Келдім, сырттамын', '2 минутта келемін', 'Қоңырау шалыңыз'],
+    pwaGateBanner: 'Такси шақыру үшін қосымшаны басты экранға орнатыңыз',
+    pwaGateButton: 'Орнату',
+    pwaModalTitle: 'Басты экранға орнатыңыз',
+    pwaModalDesc:
+      'Такси шақыру функциясы тек басты экраннан ашылған қосымшада жұмыс істейді.',
+    pwaInstallNowBtn: 'Қосымшаны орнату',
+    pwaInstalledHint:
+      'Орнатылды! Енді телефонның басты экранындағы Aul Taxi белгішесінен ашыңыз.',
+    pwaAndroidTitle: 'Android (Chrome)',
+    pwaAndroidStep1: 'Оң жақ жоғарыдағы ⋮ мәзірін басыңыз',
+    pwaAndroidStep2: '«Басты экранға қосу» немесе «Қосымшаны орнату» таңдаңыз',
+    pwaAndroidStep3: 'Aul Taxi белгішесін басты экраннан ашыңыз',
+    pwaIosTitle: 'iPhone (Safari)',
+    pwaIosStep1: 'Төмендегі «Бөлісу» (Share) түймесін басыңыз',
+    pwaIosStep2: '«Басты экранға» (На экран «Домой») таңдаңыз',
+    pwaIosStep3: 'Aul Taxi-ді басты экрандағы белгішеден ашыңыз',
+    pwaJustViewMap: 'Картаны көру',
     sheetExpand: 'Картаны жаю',
     sheetCollapse: 'Төмен түсіру',
     clear: 'Тазалау',
@@ -672,6 +705,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     chatClosedBanner: 'Поездка завершена, чат закрыт',
     chatQuickPassenger: ['Выхожу', 'Где вы?', 'Спасибо'],
     chatQuickDriver: ['Приехал, жду снаружи', 'Буду через 2 мин', 'Позвоните'],
+    pwaGateBanner: 'Для заказа такси установите приложение на главный экран',
+    pwaGateButton: 'Установить',
+    pwaModalTitle: 'Установите на главный экран',
+    pwaModalDesc:
+      'Чтобы заказать такси, добавьте Aul Taxi на главный экран смартфона и откройте его с иконки.',
+    pwaInstallNowBtn: 'Установить приложение',
+    pwaInstalledHint:
+      'Готово! Теперь откройте Aul Taxi с иконки на главном экране телефона.',
+    pwaAndroidTitle: 'Android (Chrome)',
+    pwaAndroidStep1: 'Нажмите меню ⋮ в правом верхнем углу браузера',
+    pwaAndroidStep2: 'Выберите «Добавить на главный экран» или «Установить приложение»',
+    pwaAndroidStep3: 'Откройте Aul Taxi с иконки на рабочем столе',
+    pwaIosTitle: 'iPhone (Safari)',
+    pwaIosStep1: 'Нажмите кнопку «Поделиться» (квадрат со стрелкой) внизу экрана',
+    pwaIosStep2: 'Выберите пункт «На экран «Домой»»',
+    pwaIosStep3: 'Откройте Aul Taxi с иконки на главном экране',
+    pwaJustViewMap: 'Пока посмотреть карту',
     sheetExpand: 'Развернуть карту',
     sheetCollapse: 'Свернуть',
     clear: 'Очистить',

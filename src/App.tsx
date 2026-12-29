@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Clock, MapPin, Navigation, Route, X } from 'lucide-react';
+import {
+  Check,
+  Clock,
+  Download,
+  Lock,
+  MapPin,
+  Navigation,
+  Route,
+  X,
+} from 'lucide-react';
 import { ActiveOrderCard } from './components/ActiveOrderCard';
 import { AdBanner } from './components/AdBanner';
 import { AdminScreen } from './components/AdminScreen';
@@ -7,6 +16,7 @@ import { AuthModal } from './components/AuthModal';
 import { BottomSheet, type SheetSnap } from './components/BottomSheet';
 import { DriverScreen } from './components/DriverScreen';
 import { Header } from './components/Header';
+import { InstallPwaModal } from './components/InstallPwaModal';
 import { MapView, type PinMode } from './components/MapView';
 import { OrderChatSheet } from './components/OrderChatSheet';
 import { PointBSearch } from './components/PointBSearch';
@@ -86,6 +96,10 @@ import type {
   UserProfile,
 } from './types/taxi';
 import { playChatMessageSound } from './utils/sound';
+import {
+  isPwaStandalone,
+  type BeforeInstallPromptEvent,
+} from './utils/pwa';
 
 export function App() {
   const [lang, setLang] = useState<Language>(() => loadLanguage());
@@ -163,6 +177,52 @@ export function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'order' | 'edit'>('order');
   const [pendingOrderAfterAuth, setPendingOrderAfterAuth] = useState(false);
+
+  // PWA Home Screen Install Gate
+  const [isInstalledPwa, setIsInstalledPwa] = useState<boolean>(() =>
+    isPwaStandalone()
+  );
+  const [deferredInstallPrompt, setDeferredInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [justInstalledPwa, setJustInstalledPwa] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(display-mode: standalone)');
+    const checkStandalone = () => setIsInstalledPwa(isPwaStandalone());
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+
+    const onAppInstalled = () => {
+      setDeferredInstallPrompt(null);
+      setJustInstalledPwa(true);
+      checkStandalone();
+    };
+
+    media.addEventListener('change', checkStandalone);
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+
+    return () => {
+      media.removeEventListener('change', checkStandalone);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
+  const handlePromptPwaInstall = useCallback(async () => {
+    if (!deferredInstallPrompt) return;
+    await deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setDeferredInstallPrompt(null);
+      setJustInstalledPwa(true);
+      setIsInstalledPwa(isPwaStandalone());
+    }
+  }, [deferredInstallPrompt]);
 
   // Toast feedback
   const [toast, setToast] = useState<string | null>(null);
@@ -844,6 +904,10 @@ export function App() {
   );
 
   const handleOrderClick = () => {
+    if (!isInstalledPwa) {
+      setInstallModalOpen(true);
+      return;
+    }
     if (isSubmittingOrder) return;
     if (!toPlace && toQuery.trim().length < 2) {
       showToast(t.orderNeedDestination);
@@ -1177,17 +1241,41 @@ export function App() {
               onResetPrice={() => setCustomPrice(null)}
             />
 
+            {!isInstalledPwa && (
+              <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5] px-3 py-2.5">
+                <div className="flex min-w-0 items-center gap-2 text-[12px] font-bold text-[#059669]">
+                  <Download className="h-4 w-4 shrink-0" />
+                  <span className="leading-snug">{t.pwaGateBanner}</span>
+                </div>
+                <button
+                  id="btn-open-pwa-install"
+                  type="button"
+                  onClick={() => setInstallModalOpen(true)}
+                  className="shrink-0 rounded-xl bg-[#10B981] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-[#059669] active:scale-95"
+                >
+                  {t.pwaGateButton}
+                </button>
+              </div>
+            )}
+
             <button
               id="btn-order-taxi"
               type="button"
               onClick={handleOrderClick}
               disabled={isSubmittingOrder}
-              className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] px-5 text-[16px] font-extrabold text-white shadow-[0_10px_24px_rgba(16,185,129,0.34)] transition hover:bg-[#059669] active:scale-[0.98] disabled:opacity-70"
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 text-[16px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-70 ${
+                isInstalledPwa
+                  ? 'bg-[#10B981] shadow-[0_10px_24px_rgba(16,185,129,0.34)] hover:bg-[#059669]'
+                  : 'bg-[#111827] shadow-[0_8px_20px_rgba(17,24,39,0.22)] hover:bg-[#1f2937]'
+              }`}
             >
-              <span>{t.orderButton}</span>
-              <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px] font-bold">
-                {formatPrice(Number(priceInputValue) || recommendedPrice)}
-              </span>
+              {!isInstalledPwa && <Lock className="h-4 w-4 shrink-0 text-[#10B981]" />}
+              <span>{isInstalledPwa ? t.orderButton : t.pwaModalTitle}</span>
+              {isInstalledPwa && (
+                <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px] font-bold">
+                  {formatPrice(Number(priceInputValue) || recommendedPrice)}
+                </span>
+              )}
             </button>
 
             {route?.isFallback && (
@@ -1204,7 +1292,14 @@ export function App() {
         lang={lang}
         ads={ads}
         bottomOffsetPx={bottomOffsetPx}
-        hidden={driverModeOpen || adminModeOpen || menuOpen || authModalOpen || chatOpen}
+        hidden={
+          driverModeOpen ||
+          adminModeOpen ||
+          menuOpen ||
+          authModalOpen ||
+          chatOpen ||
+          installModalOpen
+        }
       />
 
       {/* Left slide-over navigation drawer */}
@@ -1237,6 +1332,16 @@ export function App() {
           setPendingOrderAfterAuth(false);
         }}
         onSubmit={handleAuthSubmit}
+      />
+
+      {/* Required Home Screen Install Modal */}
+      <InstallPwaModal
+        isOpen={installModalOpen}
+        lang={lang}
+        deferredPrompt={deferredInstallPrompt}
+        justInstalled={justInstalledPwa}
+        onPromptInstall={handlePromptPwaInstall}
+        onClose={() => setInstallModalOpen(false)}
       />
 
       {/* Passenger Realtime Chat Drawer */}
