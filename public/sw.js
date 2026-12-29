@@ -1,7 +1,5 @@
-const CACHE_NAME = 'aul-taxi-shell-v2';
-const APP_SHELL = [
-  '/',
-  '/index.html',
+const CACHE_NAME = 'aul-taxi-shell-v3';
+const STATIC_SHELL = [
   '/manifest.webmanifest',
   '/favicon.svg',
   '/pwa-192x192.png',
@@ -11,7 +9,10 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(STATIC_SHELL))
+      .catch(() => {})
   );
   self.skipWaiting();
 });
@@ -27,8 +28,8 @@ self.addEventListener('activate', (event) => {
             .map((key) => caches.delete(key))
         )
       )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -36,42 +37,60 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
   // External APIs & map tiles always go to network directly
-  if (
-    url.hostname.includes('supabase.co') ||
-    url.hostname.includes('nominatim.openstreetmap.org') ||
-    url.hostname.includes('router.project-osrm.org') ||
-    url.hostname.includes('tile.openstreetmap.org')
-  ) {
+  if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Same-origin SPA navigation & static built assets
-  if (url.origin === self.location.origin) {
-    if (request.mode === 'navigate') {
-      event.respondWith(
-        fetch(request)
-          .then((res) => {
+  // Always fetch HTML / navigation from network first (no stale index.html)
+  if (request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+    event.respondWith(
+      fetch(new Request(request, { cache: 'no-store' }))
+        .then((res) => {
+          if (res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
-            return res;
-          })
-          .catch(() => caches.match('/index.html'))
-      );
-      return;
-    }
+          }
+          return res;
+        })
+        .catch(() => caches.match('/index.html'))
+    );
+    return;
+  }
 
+  // Never cache sw.js itself
+  if (url.pathname === '/sw.js') {
+    return;
+  }
+
+  // Static icons & manifest: cache-first, assets: network-first with MIME guard
+  if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        if (cached) return cached;
-        return fetch(request).then((res) => {
-          if (res.ok) {
+      fetch(request)
+        .then((res) => {
+          const contentType = res.headers.get('content-type') || '';
+          if (res.ok && !contentType.includes('text/html')) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return res;
-        });
-      })
+        })
+        .catch(() => caches.match(request))
     );
+    return;
   }
+
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        }
+        return res;
+      });
+    })
+  );
 });
