@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   Check,
+  ChevronDown,
   Clock,
   Download,
   Lock,
@@ -20,7 +21,6 @@ import { Header } from './components/Header';
 import { InstallPwaModal } from './components/InstallPwaModal';
 import { MapView, type PinMode } from './components/MapView';
 import { OrderChatSheet } from './components/OrderChatSheet';
-import { PointBSearch } from './components/PointBSearch';
 import { RideOptions } from './components/RideOptions';
 import { SideDrawer } from './components/SideDrawer';
 import {
@@ -28,21 +28,9 @@ import {
   MAP_CONFIG,
   PRICING_CONFIG,
 } from './config/pricing';
+import { SAURAN_SETTLEMENTS } from './data/defaultPlaces';
 import { formatDuration, formatPrice, TRANSLATIONS } from './i18n/translations';
-import {
-  createCustomPlace,
-  detectArea,
-  getPlaceName,
-  getPlaceShortName,
-  isDuplicatePlace,
-  normalizeText,
-} from './services/placesService';
-import {
-  fetchRoute,
-  findNearestPlace,
-  haversineKm,
-  reverseGeocode,
-} from './services/routingService';
+import { fetchRoute, haversineKm } from './services/routingService';
 import {
   createOrderDb,
   createOrderGpsChannel,
@@ -60,7 +48,6 @@ import {
   subscribeToSettings,
   syncPassengerProfileDb,
   updateOrderStatusDb,
-  upsertOrIncrementPlaceDb,
 } from './services/supabaseApi';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import {
@@ -73,7 +60,6 @@ import {
   loadTripHistory,
   loadUserProfile,
   saveActiveOrderId,
-  saveCustomPlaces,
   saveLanguage,
   saveSettings,
   saveSyncedPlaces,
@@ -133,20 +119,21 @@ export function App() {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
 
-  // Point A (default: Shornak center)
+  // Point A (default: Shornak)
+  const [fromSettlementId, setFromSettlementId] = useState<string>('shornak');
   const [fromCoords, setFromCoords] = useState<Coordinates>(
     MAP_CONFIG.DEFAULT_CENTER
   );
-  const [fromLabel, setFromLabel] = useState<string>('');
-  const [fromSelectedPlace, setFromSelectedPlace] = useState<Place | null>(
-    () => loadPlaces()[0] ?? null
-  );
   const [fromLandmark, setFromLandmark] = useState<string>('');
 
-  // Point B
-  const [toQuery, setToQuery] = useState<string>('');
-  const [toPlace, setToPlace] = useState<Place | null>(null);
-  const [toCoords, setToCoords] = useState<Coordinates | null>(null);
+  // Point B (district: settlement ID + landmark; village: plain text)
+  const [toSettlementId, setToSettlementId] = useState<string>('turkestan');
+  const [toLandmark, setToLandmark] = useState<string>('');
+  const [villageToText, setVillageToText] = useState<string>('');
+  const [toCoords, setToCoords] = useState<Coordinates | null>({
+    lat: SAURAN_SETTLEMENTS[1].lat,
+    lng: SAURAN_SETTLEMENTS[1].lng,
+  });
 
   // Map & Routing state
   const [route, setRoute] = useState<RouteInfo | null>(null);
@@ -237,14 +224,10 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 3000);
   }, []);
 
-  // Sync <html lang> and keep selected Point B localized
+  // Sync <html lang>
   useEffect(() => {
     document.documentElement.lang = lang;
     saveLanguage(lang);
-    if (toPlace) {
-      setToQuery(getPlaceName(toPlace, lang));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
   // ---------- Initial Supabase Sync: settings, ranked places, active order ----------
@@ -486,15 +469,27 @@ export function App() {
     };
   }, [activeOrder?.id, activeOrder?.status, activeOrder?.fromCoords, activeOrder?.toCoords]);
 
-  // Derived area & recommended price (using live Supabase `settings`!)
-  const fromArea = useMemo(
-    () => fromSelectedPlace?.area ?? detectArea(fromCoords),
-    [fromSelectedPlace, fromCoords]
+  // Derived settlements & recommended price
+  const fromSettlement = useMemo(
+    () =>
+      SAURAN_SETTLEMENTS.find((s) => s.id === fromSettlementId) ??
+      SAURAN_SETTLEMENTS[0],
+    [fromSettlementId]
   );
-  const toArea = useMemo(
-    () => toPlace?.area ?? (toCoords ? detectArea(toCoords) : 'turkestan'),
-    [toPlace, toCoords]
+  const toSettlement = useMemo(
+    () =>
+      SAURAN_SETTLEMENTS.find((s) => s.id === toSettlementId) ??
+      SAURAN_SETTLEMENTS[1],
+    [toSettlementId]
   );
+  const villageSettlements = useMemo(
+    () => SAURAN_SETTLEMENTS.filter((s) => s.id !== 'turkestan'),
+    []
+  );
+
+  const fromArea = fromSettlement.area;
+  const toArea = toSettlement.area;
+
   const recommendedPrice = useMemo(
     () =>
       getRecommendedPrice(
@@ -509,89 +504,42 @@ export function App() {
   );
 
   const priceInputValue =
-    customPrice !== null ? customPrice : String(recommendedPrice);
+    customPrice !== null
+      ? customPrice
+      : recommendedPrice !== null
+        ? String(recommendedPrice)
+        : '';
   const isPriceCustom =
+    recommendedPrice !== null &&
     customPrice !== null &&
     customPrice.trim() !== '' &&
     Number(customPrice) !== recommendedPrice;
 
-  const displayFromName = useMemo(() => {
-    if (fromSelectedPlace) return getPlaceName(fromSelectedPlace, lang);
-    if (fromLabel) return fromLabel;
-    return `${fromCoords.lat.toFixed(4)}, ${fromCoords.lng.toFixed(4)}`;
-  }, [fromSelectedPlace, fromLabel, fromCoords, lang]);
-
-  // Quick popular chips ordered by area proximity, preserving pinned + usage ranking
-  const quickChips = useMemo(() => {
-    const ranked = sortPlacesByRank(places);
-    const shornak = ranked.filter((p) => p.area === 'shornak');
-    const turkestan = ranked.filter((p) => p.area === 'turkestan');
-    const other = ranked.filter(
-      (p) => p.area !== 'shornak' && p.area !== 'turkestan'
-    );
-
-    if (fromArea === 'turkestan') {
-      return [...turkestan, ...shornak, ...other];
-    }
-    return [...shornak, ...turkestan, ...other];
-  }, [places, fromArea]);
-
-  const reverseAbortRef = useRef<AbortController | null>(null);
-
-  const resolveCoordsName = useCallback(
-    async (coords: Coordinates, target: 'A' | 'B') => {
-      const nearby = findNearestPlace(coords, places, 0.35);
-      if (nearby) {
-        if (target === 'A') {
-          setFromSelectedPlace(nearby);
-          setFromLabel(getPlaceName(nearby, lang));
-        } else {
-          setToPlace(nearby);
-          setToQuery(getPlaceName(nearby, lang));
-        }
-        return;
-      }
-
-      reverseAbortRef.current?.abort();
-      const controller = new AbortController();
-      reverseAbortRef.current = controller;
-
-      const area = detectArea(coords);
-      const fallback =
-        area === 'shornak'
-          ? `${t.areaShornak} (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`
-          : area === 'turkestan'
-            ? `${t.areaTurkestan} (${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)})`
-            : `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`;
-
-      if (target === 'A') {
-        setFromSelectedPlace(null);
-        setFromLabel(fallback);
-      } else {
-        setToPlace(null);
-        setToQuery(fallback);
-      }
-
-      const addr = await reverseGeocode(coords, lang, controller.signal);
-      if (controller.signal.aborted || !addr) return;
-
-      if (target === 'A') {
-        setFromLabel(addr);
-      } else {
-        setToQuery(addr);
-        setToPlace({
-          id: `pin-${Date.now()}`,
-          nameKk: addr,
-          nameRu: addr,
-          area,
-          lat: coords.lat,
-          lng: coords.lng,
-          source: 'nominatim',
-        });
-      }
-    },
-    [places, lang, t.areaShornak, t.areaTurkestan]
+  const displayFromName = useMemo(
+    () => (lang === 'kk' ? fromSettlement.nameKk : fromSettlement.nameRu),
+    [fromSettlement, lang]
   );
+
+  const displayToName = useMemo(() => {
+    if (rideScope === 'village') {
+      return villageToText.trim() || t.villageToPlaceholder;
+    }
+    const base = lang === 'kk' ? toSettlement.nameKk : toSettlement.nameRu;
+    return toLandmark.trim() ? `${base} — ${toLandmark.trim()}` : base;
+  }, [rideScope, villageToText, t.villageToPlaceholder, toSettlement, toLandmark, lang]);
+
+  const findNearestSettlement = useCallback((coords: Coordinates) => {
+    let best = SAURAN_SETTLEMENTS[0];
+    let bestDist = Infinity;
+    for (const s of SAURAN_SETTLEMENTS) {
+      const d = haversineKm(coords, { lat: s.lat, lng: s.lng });
+      if (d < bestDist) {
+        bestDist = d;
+        best = s;
+      }
+    }
+    return bestDist <= 15 ? best : null;
+  }, []);
 
   // Build OSRM route whenever both A and B coordinates exist
   useEffect(() => {
@@ -620,64 +568,6 @@ export function App() {
     return () => controller.abort();
   }, [fromCoords, toCoords]);
 
-  // Save a new place OR increment usage_count locally and in Supabase
-  const recordPlaceUsage = useCallback(
-    async (rawName: string, coords: Coordinates, silent = false): Promise<Place | null> => {
-      const clean = rawName.trim();
-      if (clean.length < 2) return null;
-
-      const area = detectArea(coords);
-      const isNew = !isDuplicatePlace(places, clean);
-
-      if (isSupabaseConfigured) {
-        const synced = await upsertOrIncrementPlaceDb(clean, area, coords);
-        if (synced) {
-          setPlaces((prev) => {
-            const exists = prev.some((p) => p.id === synced.id);
-            const next = sortPlacesByRank(
-              exists
-                ? prev.map((p) => (p.id === synced.id ? synced : p))
-                : [...prev, synced]
-            );
-            saveSyncedPlaces(next);
-            return next;
-          });
-          if (!silent && isNew) showToast(t.savedPlaceToast);
-          return synced;
-        }
-      }
-
-      // Local fallback
-      if (isNew) {
-        const newPlace = createCustomPlace(clean, coords, undefined, 'user');
-        newPlace.usageCount = 1;
-        newPlace.isPinned = false;
-        setPlaces((prev) => {
-          const next = sortPlacesByRank([...prev, newPlace]);
-          saveCustomPlaces(next);
-          return next;
-        });
-        if (!silent) showToast(t.savedPlaceToast);
-        return newPlace;
-      }
-
-      setPlaces((prev) => {
-        const target = normalizeText(clean);
-        const next = sortPlacesByRank(
-          prev.map((p) =>
-            normalizeText(p.nameKk) === target || normalizeText(p.nameRu) === target
-              ? { ...p, usageCount: (p.usageCount ?? 1) + 1 }
-              : p
-          )
-        );
-        saveCustomPlaces(next);
-        return next;
-      });
-      return null;
-    },
-    [places, showToast, t.savedPlaceToast]
-  );
-
   const flyTo = useCallback((coords: Coordinates, zoom?: number) => {
     setFlySeq((prev) => {
       const next = prev + 1;
@@ -690,21 +580,36 @@ export function App() {
     (coords: Coordinates, mode: 'A' | 'B') => {
       if (mode === 'A') {
         setFromCoords(coords);
-        void resolveCoordsName(coords, 'A');
+        const nearest = findNearestSettlement(coords);
+        if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
+          setFromSettlementId(nearest.id);
+        }
       } else {
         setToCoords(coords);
-        void resolveCoordsName(coords, 'B');
       }
     },
-    [resolveCoordsName]
+    [findNearestSettlement, rideScope]
   );
 
-  const handleSelectChipA = (place: Place) => {
-    const coords = { lat: place.lat, lng: place.lng };
+  const handleSelectFromSettlement = (id: string) => {
+    const found = SAURAN_SETTLEMENTS.find((s) => s.id === id);
+    if (!found) return;
+    const coords = { lat: found.lat, lng: found.lng };
+    setFromSettlementId(id);
     setFromCoords(coords);
-    setFromSelectedPlace(place);
-    setFromLabel(getPlaceName(place, lang));
-    flyTo(coords, 15);
+    setCustomPrice(null);
+    flyTo(coords, 14);
+  };
+
+  const handleSelectToSettlement = (id: string) => {
+    const found = SAURAN_SETTLEMENTS.find((s) => s.id === id);
+    if (!found) return;
+    const coords = { lat: found.lat, lng: found.lng };
+    setToSettlementId(id);
+    setToCoords(coords);
+    setCustomPrice(null);
+    setPinMode(null);
+    setFitBoundsTrigger((n) => n + 1);
   };
 
   const handleLocateMe = () => {
@@ -719,8 +624,11 @@ export function App() {
         const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setFromCoords(coords);
         setPinMode('A');
+        const nearest = findNearestSettlement(coords);
+        if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
+          setFromSettlementId(nearest.id);
+        }
         flyTo(coords, 16);
-        void resolveCoordsName(coords, 'A');
         setIsLocating(false);
       },
       (err) => {
@@ -731,55 +639,6 @@ export function App() {
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
     );
-  };
-
-  const handleSelectPointB = (place: Place) => {
-    const coords = { lat: place.lat, lng: place.lng };
-    setToPlace(place);
-    setToCoords(coords);
-    setToQuery(getPlaceName(place, lang));
-    setPinMode(null);
-    setSheetSnap('default');
-  };
-
-  const handleAddCustomPointB = (name: string) => {
-    const normalized = normalizeText(name);
-    const guessedCoords: Coordinates = normalized.includes('турк')
-      ? MAP_CONFIG.AREAS.turkestan.center
-      : normalized.includes('шорн')
-        ? MAP_CONFIG.AREAS.shornak.center
-        : toCoords ?? fromCoords;
-
-    const tempPlace: Place = {
-      id: `custom-temp-${Date.now()}`,
-      nameKk: name.trim(),
-      nameRu: name.trim(),
-      area: detectArea(guessedCoords),
-      lat: guessedCoords.lat,
-      lng: guessedCoords.lng,
-      usageCount: 1,
-      isPinned: false,
-      isCustom: true,
-      source: 'user',
-    };
-
-    setToPlace(tempPlace);
-    setToCoords(guessedCoords);
-    setToQuery(name.trim());
-    setPinMode(null);
-    setSheetSnap('default');
-    void recordPlaceUsage(name, guessedCoords);
-  };
-
-  const handlePickBOnMap = () => {
-    setPinMode('B');
-    setSheetSnap('default');
-    const startCoords = toCoords ?? {
-      lat: fromCoords.lat + 0.002,
-      lng: fromCoords.lng + 0.002,
-    };
-    setToCoords(startCoords);
-    flyTo(startCoords, 15);
   };
 
   const handleConfirmPinMode = () => {
@@ -796,35 +655,39 @@ export function App() {
     setRideScope(scope);
     setCustomPrice(null);
     if (scope === 'village') {
-      setToPlace(null);
+      setRideFormat('full');
+      if (fromSettlementId === 'turkestan') {
+        const shornak = SAURAN_SETTLEMENTS[0];
+        setFromSettlementId(shornak.id);
+        setFromCoords({ lat: shornak.lat, lng: shornak.lng });
+      }
       setToCoords(null);
       setRoute(null);
       setPinMode('A');
+    } else {
+      setRideFormat(1);
+      setToCoords({ lat: toSettlement.lat, lng: toSettlement.lng });
+      setPinMode(null);
+      setFitBoundsTrigger((n) => n + 1);
     }
   };
 
   const handleSwapPoints = () => {
-    const nextFromCoords =
-      toCoords ?? (toPlace ? { lat: toPlace.lat, lng: toPlace.lng } : null);
-    if (!nextFromCoords) {
-      showToast(t.orderNeedDestination);
-      document.getElementById('input-point-b')?.focus();
-      return;
-    }
+    const prevFromId = fromSettlementId;
+    const prevToId = toSettlementId;
+    const prevFromLandmark = fromLandmark;
+    const prevToLandmark = toLandmark;
 
-    const prevFromCoords = fromCoords;
-    const prevFromPlace = fromSelectedPlace;
-    const prevFromLabel = displayFromName;
-    const prevToPlace = toPlace;
-    const prevToQuery = toQuery;
+    const nextFrom = SAURAN_SETTLEMENTS.find((s) => s.id === prevToId);
+    const nextTo = SAURAN_SETTLEMENTS.find((s) => s.id === prevFromId);
 
-    setFromCoords(nextFromCoords);
-    setFromSelectedPlace(prevToPlace);
-    setFromLabel(prevToPlace ? getPlaceName(prevToPlace, lang) : prevToQuery);
+    setFromSettlementId(prevToId);
+    setToSettlementId(prevFromId);
+    setFromLandmark(prevToLandmark);
+    setToLandmark(prevFromLandmark);
 
-    setToCoords(prevFromCoords);
-    setToPlace(prevFromPlace);
-    setToQuery(prevFromLabel);
+    if (nextFrom) setFromCoords({ lat: nextFrom.lat, lng: nextFrom.lng });
+    if (nextTo) setToCoords({ lat: nextTo.lat, lng: nextTo.lng });
 
     setPinMode(null);
     setCustomPrice(null);
@@ -833,44 +696,23 @@ export function App() {
 
   const finalizeOrder = useCallback(
     async (activeProfile: UserProfile) => {
-      const trimmedB = toQuery.trim();
       const targetCoords =
         rideScope === 'village'
           ? fromCoords
-          : toCoords ??
-            (normalizeText(trimmedB).includes('турк')
-              ? MAP_CONFIG.AREAS.turkestan.center
-              : fromCoords);
+          : { lat: toSettlement.lat, lng: toSettlement.lng };
       const dropoffName =
         rideScope === 'village'
-          ? trimmedB
-          : toPlace
-            ? getPlaceName(toPlace, lang)
-            : trimmedB;
+          ? villageToText.trim()
+          : displayToName;
 
+      const parsedPrice = Number(customPrice ?? recommendedPrice ?? 0);
       const numericPrice = Math.max(
         PRICING_CONFIG.minPrice,
-        Math.min(
-          PRICING_CONFIG.maxPrice,
-          Number(customPrice || recommendedPrice) || recommendedPrice
-        )
+        Math.min(PRICING_CONFIG.maxPrice, parsedPrice)
       );
+      const effectiveRecommended = recommendedPrice ?? numericPrice;
 
       setIsSubmittingOrder(true);
-
-      // Update usage_count / insert new landmark & dropoff places in background
-      if (fromLandmark.trim().length >= 2) {
-        const landmarkFull = `${
-          fromArea === 'turkestan' ? t.areaTurkestan : t.areaShornak
-        } — ${fromLandmark.trim()}`;
-        void recordPlaceUsage(landmarkFull, fromCoords, true);
-      } else if (fromSelectedPlace) {
-        void recordPlaceUsage(getPlaceName(fromSelectedPlace, lang), fromCoords, true);
-      }
-
-      if (rideScope === 'district' && dropoffName.length >= 2) {
-        void recordPlaceUsage(dropoffName, targetCoords, true);
-      }
 
       // Sync passenger profile
       void syncPassengerProfileDb(activeProfile);
@@ -897,7 +739,7 @@ export function App() {
       const order: TripOrder = createdOrder
         ? {
             ...createdOrder,
-            recommendedPrice,
+            recommendedPrice: effectiveRecommended,
             distanceKm: rideScope === 'village' ? undefined : route?.distanceKm,
             durationMin: rideScope === 'village' ? undefined : route?.durationMin,
           }
@@ -912,7 +754,7 @@ export function App() {
             toCoords: targetCoords,
             rideFormat,
             price: numericPrice,
-            recommendedPrice,
+            recommendedPrice: effectiveRecommended,
             distanceKm: rideScope === 'village' ? undefined : route?.distanceKm,
             durationMin: rideScope === 'village' ? undefined : route?.durationMin,
             passengerName: activeProfile.name,
@@ -931,23 +773,17 @@ export function App() {
       });
     },
     [
-      toQuery,
-      toCoords,
-      fromCoords,
-      toPlace,
-      lang,
       rideScope,
+      fromCoords,
+      toSettlement,
+      villageToText,
+      displayToName,
       customPrice,
       recommendedPrice,
-      fromLandmark,
-      fromArea,
-      t.areaTurkestan,
-      t.areaShornak,
-      t.supabaseOrderError,
-      recordPlaceUsage,
-      fromSelectedPlace,
       displayFromName,
+      fromLandmark,
       rideFormat,
+      t.supabaseOrderError,
       route?.distanceKm,
       route?.durationMin,
       showToast,
@@ -960,15 +796,16 @@ export function App() {
       return;
     }
     if (isSubmittingOrder) return;
-    if (rideScope === 'village') {
-      if (toQuery.trim().length < 2) {
-        showToast(t.orderNeedDestination);
-        document.getElementById('input-point-b-village')?.focus();
-        return;
-      }
-    } else if (!toPlace && toQuery.trim().length < 2) {
+    if (rideScope === 'village' && villageToText.trim().length < 2) {
       showToast(t.orderNeedDestination);
-      document.getElementById('input-point-b')?.focus();
+      document.getElementById('input-point-b-village')?.focus();
+      return;
+    }
+
+    const activePrice = Number(customPrice ?? recommendedPrice ?? 0);
+    if (!Number.isFinite(activePrice) || activePrice < PRICING_CONFIG.minPrice) {
+      showToast(t.orderNeedPrice);
+      document.getElementById('input-price')?.focus();
       return;
     }
 
@@ -1025,22 +862,22 @@ export function App() {
     setDriverLocation(null);
     setDriverRoute(null);
     setFromCoords(trip.fromCoords);
-    setFromSelectedPlace(findNearestPlace(trip.fromCoords, places, 0.35));
-    setFromLabel(trip.fromName);
+    const nearestA = findNearestSettlement(trip.fromCoords);
+    if (nearestA) setFromSettlementId(nearestA.id);
     setFromLandmark(trip.fromLandmark);
-    setToCoords(trip.toCoords);
-    const matchedB = findNearestPlace(trip.toCoords, places, 0.35);
-    setToPlace(
-      matchedB ?? {
-        id: `hist-${trip.id}`,
-        nameKk: trip.toName,
-        nameRu: trip.toName,
-        area: detectArea(trip.toCoords),
-        lat: trip.toCoords.lat,
-        lng: trip.toCoords.lng,
-      }
-    );
-    setToQuery(trip.toName);
+
+    const nearestB = findNearestSettlement(trip.toCoords);
+    if (nearestB) {
+      setRideScope('district');
+      setToSettlementId(nearestB.id);
+      setToCoords(trip.toCoords);
+      setToLandmark('');
+    } else {
+      setRideScope('village');
+      setVillageToText(trip.toName);
+      setToCoords(null);
+    }
+
     setRideFormat(trip.rideFormat);
     setCustomPrice(String(trip.price));
     setPinMode(null);
@@ -1107,14 +944,16 @@ export function App() {
               <div className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gray-500">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#111827]" />
                 <span className="truncate">
-                  {activeOrder ? activeOrder.toName : toQuery || t.toPlaceholder}
+                  {activeOrder ? activeOrder.toName : displayToName}
                 </span>
               </div>
             </div>
             <span className="shrink-0 rounded-xl bg-[#10B981] px-3.5 py-2 text-[12px] font-extrabold text-white shadow-sm">
               {activeOrder
                 ? formatPrice(activeOrder.price)
-                : formatPrice(Number(priceInputValue) || recommendedPrice)}
+                : Number(priceInputValue) > 0
+                  ? formatPrice(Number(priceInputValue))
+                  : t.priceLabel}
             </span>
           </button>
         }
@@ -1141,7 +980,7 @@ export function App() {
                   {t.toLabel}
                 </div>
                 <div className="truncate text-[15px] font-bold text-[#111827]">
-                  {toQuery || t.dragHintB}
+                  {displayToName}
                 </div>
               </div>
             </div>
@@ -1212,40 +1051,50 @@ export function App() {
               </button>
             </div>
 
+            {/* Точка А: выбор населённого пункта из списка + GPS + ориентир снизу */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/45 px-3 py-2.5">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/45 px-3 py-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
                   <span className="h-2 w-2 rounded-full bg-white" />
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPinMode('A');
-                    flyTo(fromCoords, 15);
-                  }}
-                  className="min-w-0 flex-1 text-left"
-                >
+                <div className="min-w-0 flex-1">
                   <div className="text-[10px] font-bold uppercase tracking-wider text-[#059669]">
-                    {t.fromLabel}
+                    {t.fromLabel} · {t.selectSettlementLabel}
                   </div>
-                  <div className="truncate text-[14px] font-bold text-[#111827]">
-                    {displayFromName}
+                  <div className="relative flex items-center">
+                    <select
+                      id="select-from-settlement"
+                      value={fromSettlementId}
+                      onChange={(e) => handleSelectFromSettlement(e.target.value)}
+                      className="w-full appearance-none bg-transparent pr-6 text-[15px] font-bold text-[#111827] focus:outline-none"
+                    >
+                      {(rideScope === 'village'
+                        ? villageSettlements
+                        : SAURAN_SETTLEMENTS
+                      ).map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {lang === 'kk' ? s.nameKk : s.nameRu}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-0 h-4 w-4 text-[#059669]" />
                   </div>
-                </button>
+                </div>
                 <button
+                  id="btn-locate-me"
                   type="button"
                   onClick={handleLocateMe}
                   disabled={isLocating}
                   title={t.locateMe}
                   aria-label={t.locateMe}
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white text-[#10B981] shadow-sm ring-1 ring-[#10B981]/20 transition hover:bg-[#ECFDF5] active:scale-95"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#10B981] shadow-sm ring-1 ring-[#10B981]/20 transition hover:bg-[#ECFDF5] active:scale-95"
                 >
                   <Navigation className="h-4 w-4" strokeWidth={2.2} />
                 </button>
               </div>
 
               <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
                 <input
                   id="input-landmark"
                   type="text"
@@ -1265,33 +1114,6 @@ export function App() {
                   </button>
                 )}
               </div>
-
-              <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-                {quickChips.map((place) => {
-                  const isActive = fromSelectedPlace?.id === place.id;
-                  const prefix =
-                    place.area === 'turkestan' && fromArea !== 'turkestan'
-                      ? `${t.areaTurkestan}: `
-                      : place.area === 'shornak' && fromArea === 'turkestan'
-                        ? `${t.areaShornak}: `
-                        : '';
-                  return (
-                    <button
-                      key={place.id}
-                      type="button"
-                      onClick={() => handleSelectChipA(place)}
-                      className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold transition active:scale-95 ${
-                        isActive
-                          ? 'bg-[#10B981] text-white shadow-sm'
-                          : 'bg-[#ECFDF5] text-[#059669] hover:bg-[#D1FAE5]'
-                      }`}
-                    >
-                      {prefix}
-                      {getPlaceShortName(place, lang)}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {rideScope === 'district' ? (
@@ -1310,25 +1132,56 @@ export function App() {
                   </button>
                 </div>
 
-                <PointBSearch
-                  lang={lang}
-                  places={places}
-                  value={toQuery}
-                  selectedPlace={toPlace}
-                  onInputChange={(val) => {
-                    setToQuery(val);
-                    if (toPlace && val !== getPlaceName(toPlace, lang)) {
-                      setToPlace(null);
-                      setToCoords(null);
-                    }
-                  }}
-                  onSelectPlace={handleSelectPointB}
-                  onAddCustomPlace={handleAddCustomPointB}
-                  onPickOnMap={handlePickBOnMap}
-                  onFocusChange={(focused) => {
-                    if (focused) setSheetSnap('expanded');
-                  }}
-                />
+                {/* Точка Б: выбор населённого пункта из списка + ориентир снизу */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#111827]">
+                      <span className="h-2 w-2 rounded-[2px] bg-white" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                        {t.toLabel} · {t.selectSettlementLabel}
+                      </div>
+                      <div className="relative flex items-center">
+                        <select
+                          id="select-to-settlement"
+                          value={toSettlementId}
+                          onChange={(e) => handleSelectToSettlement(e.target.value)}
+                          className="w-full appearance-none bg-transparent pr-6 text-[15px] font-bold text-[#111827] focus:outline-none"
+                        >
+                          {SAURAN_SETTLEMENTS.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              {lang === 'kk' ? s.nameKk : s.nameRu}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown className="pointer-events-none absolute right-0 h-4 w-4 text-gray-400" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                    <input
+                      id="input-to-landmark"
+                      type="text"
+                      value={toLandmark}
+                      onChange={(e) => setToLandmark(e.target.value)}
+                      placeholder={t.toLandmarkPlaceholder}
+                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-gray-400 focus:outline-none"
+                    />
+                    {toLandmark && (
+                      <button
+                        type="button"
+                        onClick={() => setToLandmark('')}
+                        aria-label={t.clear}
+                        className="text-gray-400 hover:text-[#111827]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </>
             ) : (
               <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2.5 focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#10B981]/15">
@@ -1342,16 +1195,16 @@ export function App() {
                   <input
                     id="input-point-b-village"
                     type="text"
-                    value={toQuery}
-                    onChange={(e) => setToQuery(e.target.value)}
+                    value={villageToText}
+                    onChange={(e) => setVillageToText(e.target.value)}
                     placeholder={t.villageToPlaceholder}
                     className="w-full bg-transparent text-[14px] font-semibold text-[#111827] placeholder:text-gray-400 focus:outline-none"
                   />
                 </div>
-                {toQuery && (
+                {villageToText && (
                   <button
                     type="button"
-                    onClick={() => setToQuery('')}
+                    onClick={() => setVillageToText('')}
                     aria-label={t.clear}
                     className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200/70 hover:text-[#111827]"
                   >
@@ -1367,6 +1220,7 @@ export function App() {
               priceInput={priceInputValue}
               recommendedPrice={recommendedPrice}
               isPriceCustom={isPriceCustom}
+              villageOnlyFullCabin={rideScope === 'village'}
               onFormatChange={handleFormatChange}
               onPriceChange={(raw) => setCustomPrice(raw)}
               onResetPrice={() => setCustomPrice(null)}
@@ -1402,11 +1256,12 @@ export function App() {
             >
               {!isInstalledPwa && <Lock className="h-4 w-4 shrink-0 text-[#10B981]" />}
               <span>{isInstalledPwa ? t.orderButton : t.pwaModalTitle}</span>
-              {isInstalledPwa && (
-                <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px] font-bold">
-                  {formatPrice(Number(priceInputValue) || recommendedPrice)}
-                </span>
-              )}
+              {isInstalledPwa &&
+                (Number(priceInputValue) > 0 || recommendedPrice !== null) && (
+                  <span className="rounded-lg bg-white/20 px-2 py-0.5 text-[13px] font-bold">
+                    {formatPrice(Number(priceInputValue) || recommendedPrice || 0)}
+                  </span>
+                )}
             </button>
 
             {route?.isFallback && (

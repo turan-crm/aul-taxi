@@ -204,3 +204,120 @@ export const DEFAULT_PLACES: Place[] = [
     source: 'seed',
   },
 ];
+
+export interface SettlementOption {
+  id: string;
+  nameKk: string;
+  nameRu: string;
+  area: 'shornak' | 'turkestan' | 'other';
+  lat: number;
+  lng: number;
+}
+
+export const SAURAN_SETTLEMENTS: SettlementOption[] = [
+  {
+    id: 'shornak',
+    nameKk: 'Шорнақ',
+    nameRu: 'Шорнак',
+    area: 'shornak',
+    lat: 43.4702,
+    lng: 68.0951,
+  },
+  {
+    id: 'turkestan',
+    nameKk: 'Түркістан',
+    nameRu: 'Туркестан',
+    area: 'turkestan',
+    lat: 43.2977,
+    lng: 68.2454,
+  },
+  {
+    id: 'karashyk',
+    nameKk: 'Қарашық',
+    nameRu: 'Карашик',
+    area: 'other',
+    lat: 43.3525,
+    lng: 68.1835,
+  },
+  {
+    id: 'shaga',
+    nameKk: 'Шаға',
+    nameRu: 'Шага',
+    area: 'other',
+    lat: 43.4215,
+    lng: 68.138,
+  },
+  {
+    id: 'orangai',
+    nameKk: 'Оранғай',
+    nameRu: 'Орангай',
+    area: 'other',
+    lat: 43.382,
+    lng: 68.382,
+  },
+  {
+    id: 'eski-ikan',
+    nameKk: 'Ескі Иқан',
+    nameRu: 'Ески Икан',
+    area: 'other',
+    lat: 43.185,
+    lng: 68.422,
+  },
+  {
+    id: 'zhuinek',
+    nameKk: 'Жүйнек',
+    nameRu: 'Жуйнек',
+    area: 'other',
+    lat: 43.255,
+    lng: 68.395,
+  },
+  {
+    id: 'ushkaiyk',
+    nameKk: 'Үшқайық',
+    nameRu: 'Ушкайык',
+    area: 'other',
+    lat: 43.442,
+    lng: 68.032,
+  },
+  {
+    id: 'babaikorgan',
+    nameKk: 'Бабайқорған',
+    nameRu: 'Бабайкорган',
+    area: 'other',
+    lat: 43.524,
+    lng: 68.015,
+  },
+  {
+    id: 'zhibek-zholy',
+    nameKk: 'Жібек жолы',
+    nameRu: 'Жибек жолы',
+    area: 'other',
+    lat: 43.368,
+    lng: 68.122,
+  },
+  {
+    id: 'maidantal',
+    nameKk: 'Майдантал',
+    nameRu: 'Майдантал',
+    area: 'other',
+    lat: 43.51,
+    lng: 68.21,
+  },
+  {
+    id: 'iassy',
+    nameKk: 'Иассы',
+    nameRu: 'Иассы',
+    area: 'other',
+    lat: 43.315,
+    lng: 68.165,
+  },
+  {
+    id: 'sauran',
+    nameKk: 'Сауран',
+    nameRu: 'Сауран',
+    area: 'other',
+    lat: 43.515,
+    lng: 67.775,
+  },
+];
+

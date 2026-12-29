@@ -44,43 +44,34 @@ export const PRICING_CONFIG = {
 
 /**
  * Рассчитать рекомендованную цену поездки:
- * - «Ауыл арасында» (по аулу): 1000 ₸ (из settings.priceLocal)
- * - «Сауран ауданы бойынша» (между аулами / Шорнак ↔ Туркестан):
- *   500 ₸ за место, 2000 ₸ за весь салон.
+ * - «Ауыл арасында» (по аулу): 1000 ₸ (только весь салон)
+ * - «Сауран ауданы бойынша»:
+ *   - Для Туркестана (в Туркестан или из Туркестана): 500 ₸ за место, 2000 ₸ за весь салон
+ *   - Для других направлений (село ↔ село без Туркестана): null — пассажир сам пишет цену.
  */
 export function getRecommendedPrice(
   format: RideFormat,
   fromArea: PlaceArea = 'shornak',
   toArea: PlaceArea = 'turkestan',
-  distanceKm?: number,
+  _distanceKm?: number,
   settings: AppSettings = DEFAULT_SETTINGS,
   rideScope: RideScope = 'district'
-): number {
+): number | null {
   if (rideScope === 'village') {
     return settings.priceLocal;
   }
 
-  const isLocalShornak = fromArea === 'shornak' && toArea === 'shornak';
-  const isLocalTurkestan = fromArea === 'turkestan' && toArea === 'turkestan';
+  const involvesTurkestan =
+    (fromArea === 'turkestan' || toArea === 'turkestan') &&
+    fromArea !== toArea;
 
-  if (isLocalShornak || isLocalTurkestan) {
-    return settings.priceLocal;
+  if (!involvesTurkestan) {
+    return null;
   }
-
-  const isLongRoute =
-    typeof distanceKm === 'number' && distanceKm > PRICING_CONFIG.intercityBaseKm + 4;
-
-  const extraPerSeat = isLongRoute
-    ? Math.round(
-        ((distanceKm - PRICING_CONFIG.intercityBaseKm) *
-          PRICING_CONFIG.extraKmRatePerSeat) /
-          100
-      ) * 100
-    : 0;
 
   if (format === 'full') {
-    return settings.priceFullCar + extraPerSeat * 4;
+    return settings.priceFullCar;
   }
 
-  return settings.pricePerSeat * format + extraPerSeat * format;
+  return settings.pricePerSeat * format;
 }

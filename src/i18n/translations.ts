@@ -242,6 +242,12 @@ export interface Translations {
   swapPoints: string;
   villageToPlaceholder: string;
   villagePriceHint: string;
+  selectSettlementLabel: string;
+  toLandmarkPlaceholder: string;
+  enterOwnPriceLabel: string;
+  enterOwnPriceHint: string;
+  orderNeedPrice: string;
+  villageOnlyFullCabin: string;
   // Misc
   sheetExpand: string;
   sheetCollapse: string;
@@ -487,6 +493,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     swapPoints: 'А мен Б орнын ауыстыру',
     villageToPlaceholder: 'Қайда барасыз? (жазып қалдырыңыз)',
     villagePriceHint: 'Ауыл ішіндегі ұсынылған баға',
+    selectSettlementLabel: 'Елді мекен',
+    toLandmarkPlaceholder: 'Қай жерге / бағдар (мыс: Базар, Вокзал)',
+    enterOwnPriceLabel: 'Бағаны өзіңіз жазыңыз',
+    enterOwnPriceHint: 'Жүргізушіге ұсынатын бағаңыз',
+    orderNeedPrice: 'Жол ақысын жазыңыз (кемі 100 ₸)',
+    villageOnlyFullCabin: 'Ауыл ішінде — тек толық салон',
     sheetExpand: 'Картаны жаю',
     sheetCollapse: 'Төмен түсіру',
     clear: 'Тазалау',
@@ -729,6 +741,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     swapPoints: 'Поменять А и Б местами',
     villageToPlaceholder: 'Куда едете? (напишите адрес или ориентир)',
     villagePriceHint: 'Рекомендованная цена по аулу',
+    selectSettlementLabel: 'Населённый пункт',
+    toLandmarkPlaceholder: 'Куда / ориентир (напр: Базар, Вокзал)',
+    enterOwnPriceLabel: 'Укажите свою цену',
+    enterOwnPriceHint: 'Напишите сумму, которую предлагаете водителю',
+    orderNeedPrice: 'Укажите цену поездки (от 100 ₸)',
+    villageOnlyFullCabin: 'По аулу — только весь салон',
     sheetExpand: 'Развернуть карту',
     sheetCollapse: 'Свернуть',
     clear: 'Очистить',
