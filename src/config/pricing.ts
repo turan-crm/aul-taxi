@@ -1,11 +1,11 @@
-import type { AppSettings, Coordinates, PlaceArea, RideFormat } from '../types/taxi';
+import type { AppSettings, Coordinates, PlaceArea, RideFormat, RideScope } from '../types/taxi';
 
 /**
- * Центральный конфиг карты, регионов и тарифов по умолчанию Aul Taxi.
+ * Центральный конфиг карты, регионов и тарифов по умолчанию.
  * При подключении Supabase рекомендованные цены подгружаются из таблицы `settings`.
  */
 export const MAP_CONFIG = {
-  /** Центр по умолчанию: село Шорнак, Туркестанская область */
+  /** Центр по умолчанию: село Шорнак, Сауранский район, Туркестанская область */
   DEFAULT_CENTER: {
     lat: 43.47,
     lng: 68.095,
@@ -31,7 +31,7 @@ export const MAP_CONFIG = {
 export const DEFAULT_SETTINGS: AppSettings = {
   pricePerSeat: 500,
   priceFullCar: 2000,
-  priceLocal: 300,
+  priceLocal: 1000,
 };
 
 export const PRICING_CONFIG = {
@@ -43,23 +43,28 @@ export const PRICING_CONFIG = {
 } as const;
 
 /**
- * Рассчитать рекомендованную цену поездки с учётом настроек из таблицы `settings`.
- * Межгород (Шорнак ↔ Туркестан): price_per_seat (500 ₸) / price_full_car (2000 ₸).
- * Внутри Шорнака или внутри Туркестана: price_local (300 ₸).
+ * Рассчитать рекомендованную цену поездки:
+ * - «Ауыл арасында» (по аулу): 1000 ₸ (из settings.priceLocal)
+ * - «Сауран ауданы бойынша» (между аулами / Шорнак ↔ Туркестан):
+ *   500 ₸ за место, 2000 ₸ за весь салон.
  */
 export function getRecommendedPrice(
   format: RideFormat,
   fromArea: PlaceArea = 'shornak',
   toArea: PlaceArea = 'turkestan',
   distanceKm?: number,
-  settings: AppSettings = DEFAULT_SETTINGS
+  settings: AppSettings = DEFAULT_SETTINGS,
+  rideScope: RideScope = 'district'
 ): number {
+  if (rideScope === 'village') {
+    return settings.priceLocal;
+  }
+
   const isLocalShornak = fromArea === 'shornak' && toArea === 'shornak';
   const isLocalTurkestan = fromArea === 'turkestan' && toArea === 'turkestan';
 
   if (isLocalShornak || isLocalTurkestan) {
-    if (format === 'full') return Math.max(settings.priceLocal * 2, settings.priceLocal);
-    return settings.priceLocal * format;
+    return settings.priceLocal;
   }
 
   const isLongRoute =

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpDown,
   Check,
   Clock,
   Download,
@@ -91,6 +92,7 @@ import type {
   OrderMessage,
   Place,
   RideFormat,
+  RideScope,
   RouteInfo,
   TripOrder,
   UserProfile,
@@ -162,6 +164,7 @@ export function App() {
   } | null>(null);
 
   // Ride options
+  const [rideScope, setRideScope] = useState<RideScope>('district');
   const [rideFormat, setRideFormat] = useState<RideFormat>(1);
   const [customPrice, setCustomPrice] = useState<string | null>(null);
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false);
@@ -499,9 +502,10 @@ export function App() {
         fromArea,
         toArea,
         route?.distanceKm,
-        settings
+        settings,
+        rideScope
       ),
-    [rideFormat, fromArea, toArea, route?.distanceKm, settings]
+    [rideFormat, fromArea, toArea, route?.distanceKm, settings, rideScope]
   );
 
   const priceInputValue =
@@ -788,15 +792,61 @@ export function App() {
     setCustomPrice(null);
   };
 
+  const handleScopeChange = (scope: RideScope) => {
+    setRideScope(scope);
+    setCustomPrice(null);
+    if (scope === 'village') {
+      setToPlace(null);
+      setToCoords(null);
+      setRoute(null);
+      setPinMode('A');
+    }
+  };
+
+  const handleSwapPoints = () => {
+    const nextFromCoords =
+      toCoords ?? (toPlace ? { lat: toPlace.lat, lng: toPlace.lng } : null);
+    if (!nextFromCoords) {
+      showToast(t.orderNeedDestination);
+      document.getElementById('input-point-b')?.focus();
+      return;
+    }
+
+    const prevFromCoords = fromCoords;
+    const prevFromPlace = fromSelectedPlace;
+    const prevFromLabel = displayFromName;
+    const prevToPlace = toPlace;
+    const prevToQuery = toQuery;
+
+    setFromCoords(nextFromCoords);
+    setFromSelectedPlace(prevToPlace);
+    setFromLabel(prevToPlace ? getPlaceName(prevToPlace, lang) : prevToQuery);
+
+    setToCoords(prevFromCoords);
+    setToPlace(prevFromPlace);
+    setToQuery(prevFromLabel);
+
+    setPinMode(null);
+    setCustomPrice(null);
+    setFitBoundsTrigger((n) => n + 1);
+  };
+
   const finalizeOrder = useCallback(
     async (activeProfile: UserProfile) => {
       const trimmedB = toQuery.trim();
       const targetCoords =
-        toCoords ??
-        (normalizeText(trimmedB).includes('турк')
-          ? MAP_CONFIG.AREAS.turkestan.center
-          : fromCoords);
-      const dropoffName = toPlace ? getPlaceName(toPlace, lang) : trimmedB;
+        rideScope === 'village'
+          ? fromCoords
+          : toCoords ??
+            (normalizeText(trimmedB).includes('турк')
+              ? MAP_CONFIG.AREAS.turkestan.center
+              : fromCoords);
+      const dropoffName =
+        rideScope === 'village'
+          ? trimmedB
+          : toPlace
+            ? getPlaceName(toPlace, lang)
+            : trimmedB;
 
       const numericPrice = Math.max(
         PRICING_CONFIG.minPrice,
@@ -818,7 +868,7 @@ export function App() {
         void recordPlaceUsage(getPlaceName(fromSelectedPlace, lang), fromCoords, true);
       }
 
-      if (dropoffName.length >= 2) {
+      if (rideScope === 'district' && dropoffName.length >= 2) {
         void recordPlaceUsage(dropoffName, targetCoords, true);
       }
 
@@ -848,8 +898,8 @@ export function App() {
         ? {
             ...createdOrder,
             recommendedPrice,
-            distanceKm: route?.distanceKm,
-            durationMin: route?.durationMin,
+            distanceKm: rideScope === 'village' ? undefined : route?.distanceKm,
+            durationMin: rideScope === 'village' ? undefined : route?.durationMin,
           }
         : {
             id: `AT-${Date.now()}`,
@@ -863,8 +913,8 @@ export function App() {
             rideFormat,
             price: numericPrice,
             recommendedPrice,
-            distanceKm: route?.distanceKm,
-            durationMin: route?.durationMin,
+            distanceKm: rideScope === 'village' ? undefined : route?.distanceKm,
+            durationMin: rideScope === 'village' ? undefined : route?.durationMin,
             passengerName: activeProfile.name,
             passengerPhone: activeProfile.phone,
           };
@@ -886,6 +936,7 @@ export function App() {
       fromCoords,
       toPlace,
       lang,
+      rideScope,
       customPrice,
       recommendedPrice,
       fromLandmark,
@@ -909,7 +960,13 @@ export function App() {
       return;
     }
     if (isSubmittingOrder) return;
-    if (!toPlace && toQuery.trim().length < 2) {
+    if (rideScope === 'village') {
+      if (toQuery.trim().length < 2) {
+        showToast(t.orderNeedDestination);
+        document.getElementById('input-point-b-village')?.focus();
+        return;
+      }
+    } else if (!toPlace && toQuery.trim().length < 2) {
       showToast(t.orderNeedDestination);
       document.getElementById('input-point-b')?.focus();
       return;
@@ -1113,7 +1170,7 @@ export function App() {
               <h1 className="text-[17px] font-extrabold tracking-tight text-[#111827]">
                 {t.tagline}
               </h1>
-              {route && (
+              {rideScope === 'district' && route && (
                 <div className="flex items-center gap-2 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#059669]">
                   <span className="inline-flex items-center gap-1">
                     <Route className="h-3 w-3" />
@@ -1126,6 +1183,33 @@ export function App() {
                   </span>
                 </div>
               )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gray-100 p-1">
+              <button
+                id="btn-scope-district"
+                type="button"
+                onClick={() => handleScopeChange('district')}
+                className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
+                  rideScope === 'district'
+                    ? 'bg-white text-[#10B981] shadow-sm'
+                    : 'text-gray-500 hover:text-[#111827]'
+                }`}
+              >
+                {t.scopeDistrict}
+              </button>
+              <button
+                id="btn-scope-village"
+                type="button"
+                onClick={() => handleScopeChange('village')}
+                className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
+                  rideScope === 'village'
+                    ? 'bg-white text-[#10B981] shadow-sm'
+                    : 'text-gray-500 hover:text-[#111827]'
+                }`}
+              >
+                {t.scopeVillage}
+              </button>
             </div>
 
             <div className="space-y-2">
@@ -1210,25 +1294,72 @@ export function App() {
               </div>
             </div>
 
-            <PointBSearch
-              lang={lang}
-              places={places}
-              value={toQuery}
-              selectedPlace={toPlace}
-              onInputChange={(val) => {
-                setToQuery(val);
-                if (toPlace && val !== getPlaceName(toPlace, lang)) {
-                  setToPlace(null);
-                  setToCoords(null);
-                }
-              }}
-              onSelectPlace={handleSelectPointB}
-              onAddCustomPlace={handleAddCustomPointB}
-              onPickOnMap={handlePickBOnMap}
-              onFocusChange={(focused) => {
-                if (focused) setSheetSnap('expanded');
-              }}
-            />
+            {rideScope === 'district' ? (
+              <>
+                <div className="flex justify-center">
+                  <button
+                    id="btn-swap-points"
+                    type="button"
+                    onClick={handleSwapPoints}
+                    aria-label={t.swapPoints}
+                    title={t.swapPoints}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/25 bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold text-[#059669] transition hover:bg-[#D1FAE5] active:scale-95"
+                  >
+                    <ArrowUpDown className="h-3.5 w-3.5" />
+                    <span>{t.swapPoints}</span>
+                  </button>
+                </div>
+
+                <PointBSearch
+                  lang={lang}
+                  places={places}
+                  value={toQuery}
+                  selectedPlace={toPlace}
+                  onInputChange={(val) => {
+                    setToQuery(val);
+                    if (toPlace && val !== getPlaceName(toPlace, lang)) {
+                      setToPlace(null);
+                      setToCoords(null);
+                    }
+                  }}
+                  onSelectPlace={handleSelectPointB}
+                  onAddCustomPlace={handleAddCustomPointB}
+                  onPickOnMap={handlePickBOnMap}
+                  onFocusChange={(focused) => {
+                    if (focused) setSheetSnap('expanded');
+                  }}
+                />
+              </>
+            ) : (
+              <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2.5 focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#10B981]/15">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#111827]">
+                  <span className="h-2 w-2 rounded-[2px] bg-white" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                    {t.toLabel}
+                  </div>
+                  <input
+                    id="input-point-b-village"
+                    type="text"
+                    value={toQuery}
+                    onChange={(e) => setToQuery(e.target.value)}
+                    placeholder={t.villageToPlaceholder}
+                    className="w-full bg-transparent text-[14px] font-semibold text-[#111827] placeholder:text-gray-400 focus:outline-none"
+                  />
+                </div>
+                {toQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setToQuery('')}
+                    aria-label={t.clear}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200/70 hover:text-[#111827]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
 
             <RideOptions
               lang={lang}

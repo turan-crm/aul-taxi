@@ -117,7 +117,7 @@ create index if not exists idx_orders_driver_id
 insert into public.settings (key, value) values
   ('price_per_seat', '500'),
   ('price_full_car', '2000'),
-  ('price_local', '300')
+  ('price_local', '1000')
 on conflict (key) do update set value = excluded.value, updated_at = now();
 
 insert into public.places (city_or_area, title, lat, lng, usage_count, is_pinned) values
@@ -128,7 +128,13 @@ insert into public.places (city_or_area, title, lat, lng, usage_count, is_pinned
   ('Түркістан', 'Түркістан — Базар',     43.2977, 68.2454, 100, true),
   ('Түркістан', 'Түркістан — Автотұрақ', 43.2962, 68.2508, 92,  true),
   ('Түркістан', 'Түркістан — Тұран',     43.3175, 68.2820, 88,  true),
-  ('Түркістан', 'Түркістан — Вокзал',    43.2912, 68.2215, 84,  true)
+  ('Түркістан', 'Түркістан — Вокзал',    43.2912, 68.2215, 84,  true),
+  ('Басқа',     'Қарашық ауылы',         43.3525, 68.1835, 80,  true),
+  ('Басқа',     'Шаға ауылы',            43.4215, 68.1380, 78,  true),
+  ('Басқа',     'Оранғай ауылы',         43.3820, 68.3820, 76,  true),
+  ('Басқа',     'Ескі Иқан ауылы',       43.1850, 68.4220, 74,  true),
+  ('Басқа',     'Жүйнек ауылы',          43.2550, 68.3950, 72,  true),
+  ('Басқа',     'Үшқайық ауылы',         43.4420, 68.0320, 70,  true)
 on conflict ((lower(trim(title)))) do nothing;
 
 -- ============================================================================

@@ -1,5 +1,7 @@
 export type Language = 'kk' | 'ru';
 
+export type RideScope = 'district' | 'village';
+
 export type RideFormat = 1 | 2 | 3 | 4 | 'full';
 
 export type PlaceArea = 'shornak' | 'turkestan' | 'other';

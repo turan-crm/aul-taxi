@@ -236,6 +236,12 @@ export interface Translations {
   pwaIosStep2: string;
   pwaIosStep3: string;
   pwaJustViewMap: string;
+  // Two ride scopes & A/B swap
+  scopeDistrict: string;
+  scopeVillage: string;
+  swapPoints: string;
+  villageToPlaceholder: string;
+  villagePriceHint: string;
   // Misc
   sheetExpand: string;
   sheetCollapse: string;
@@ -245,8 +251,8 @@ export interface Translations {
 
 export const TRANSLATIONS: Record<Language, Translations> = {
   kk: {
-    appName: 'Aul Taxi',
-    tagline: 'Шорнақ ↔ Түркістан',
+    appName: 'Сауран аудандық такси қызметі',
+    tagline: 'Сауран ауданы · Шорнақ · Түркістан',
     menuOpen: 'Мәзірді ашу',
     menuClose: 'Мәзірді жабу',
     locateMe: 'Менің орным',
@@ -331,7 +337,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     historyRepeat: 'Қайталау',
     becomeDriver: 'Жүргізуші болу',
     driverCabinet: 'Жүргізуші кабинеті',
-    driverSubtitle: 'Шорнақ ↔ Түркістан бағыты',
+    driverSubtitle: 'Сауран ауданы бойынша тапсырыстар',
     savedPlacesCount: 'Базадағы орындар',
     close: 'Жабу',
     back: 'Артқа',
@@ -476,14 +482,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     pwaIosStep2: '«Басты экранға» (На экран «Домой») таңдаңыз',
     pwaIosStep3: 'Aul Taxi-ді басты экрандағы белгішеден ашыңыз',
     pwaJustViewMap: 'Картаны көру',
+    scopeDistrict: 'Сауран ауданы бойынша',
+    scopeVillage: 'Ауыл арасында',
+    swapPoints: 'А мен Б орнын ауыстыру',
+    villageToPlaceholder: 'Қайда барасыз? (жазып қалдырыңыз)',
+    villagePriceHint: 'Ауыл ішіндегі ұсынылған баға',
     sheetExpand: 'Картаны жаю',
     sheetCollapse: 'Төмен түсіру',
     clear: 'Тазалау',
     supabaseOrderError: 'Тапсырыс жіберілмеді, байланысты тексеріңіз',
   },
   ru: {
-    appName: 'Aul Taxi',
-    tagline: 'Шорнак ↔ Туркестан',
+    appName: 'Сауран аудандык такси кызмети',
+    tagline: 'Сауранский район · Шорнак · Туркестан',
     menuOpen: 'Открыть меню',
     menuClose: 'Закрыть меню',
     locateMe: 'Моё местоположение',
@@ -568,7 +579,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     historyRepeat: 'Повторить',
     becomeDriver: 'Стать водителем',
     driverCabinet: 'Кабинет водителя',
-    driverSubtitle: 'Маршрут Шорнак ↔ Туркестан',
+    driverSubtitle: 'Заказы по Сауранскому району',
     savedPlacesCount: 'Мест в базе',
     close: 'Закрыть',
     back: 'Назад',
@@ -713,6 +724,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     pwaIosStep2: 'Выберите пункт «На экран «Домой»»',
     pwaIosStep3: 'Откройте Aul Taxi с иконки на главном экране',
     pwaJustViewMap: 'Пока посмотреть карту',
+    scopeDistrict: 'По Сауранскому району',
+    scopeVillage: 'По аулу',
+    swapPoints: 'Поменять А и Б местами',
+    villageToPlaceholder: 'Куда едете? (напишите адрес или ориентир)',
+    villagePriceHint: 'Рекомендованная цена по аулу',
     sheetExpand: 'Развернуть карту',
     sheetCollapse: 'Свернуть',
     clear: 'Очистить',
