@@ -474,9 +474,10 @@ create policy "users_update_passenger"
   with check (role = 'passenger');
 
 -- drivers: чтение безопасных колонок (без password_hash!) и переключение статуса is_online
-revoke select on public.drivers from anon, authenticated;
+revoke all on public.drivers from anon, authenticated;
 grant select (id, user_id, car_model, car_color, car_number, is_approved, approval_status, rejection_reason, is_online, created_at)
   on public.drivers to anon, authenticated;
+grant update (is_online) on public.drivers to anon, authenticated;
 
 drop policy if exists "drivers_select_public" on public.drivers;
 create policy "drivers_select_public"
