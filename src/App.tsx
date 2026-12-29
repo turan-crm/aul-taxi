@@ -1002,7 +1002,6 @@ export function App() {
           <ActiveOrderCard
             lang={lang}
             order={activeOrder}
-            ads={ads}
             driverRoute={driverRoute}
             hasLiveGps={Boolean(driverLocation)}
             unreadChatCount={unreadChatCount}
@@ -1196,12 +1195,17 @@ export function App() {
                 {t.routeFallbackHint}
               </p>
             )}
-
-            {/* Passenger-only Ad Banner Carousel below booking form (scrollable) */}
-            {ads.length > 0 && <AdBanner lang={lang} ads={ads} />}
           </div>
         )}
       </BottomSheet>
+
+      {/* Passenger-only Ad Banner: center popup on open -> 3s -> bottom-left «Реклама / Жарнама» pill */}
+      <AdBanner
+        lang={lang}
+        ads={ads}
+        bottomOffsetPx={bottomOffsetPx}
+        hidden={driverModeOpen || adminModeOpen || menuOpen || authModalOpen || chatOpen}
+      />
 
       {/* Left slide-over navigation drawer */}
       <SideDrawer

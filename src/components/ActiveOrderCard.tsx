@@ -17,14 +17,12 @@ import {
   formatRideFormat,
   TRANSLATIONS,
 } from '../i18n/translations';
-import type { AdBannerItem, Language, RouteInfo, TripOrder } from '../types/taxi';
+import type { Language, RouteInfo, TripOrder } from '../types/taxi';
 import { buildTelLink, buildWhatsAppLink } from '../utils/links';
-import { AdBanner } from './AdBanner';
 
 interface ActiveOrderCardProps {
   lang: Language;
   order: TripOrder;
-  ads?: AdBannerItem[];
   driverRoute?: RouteInfo | null;
   hasLiveGps?: boolean;
   unreadChatCount?: number;
@@ -36,7 +34,6 @@ interface ActiveOrderCardProps {
 export function ActiveOrderCard({
   lang,
   order,
-  ads = [],
   driverRoute = null,
   hasLiveGps = false,
   unreadChatCount = 0,
@@ -280,9 +277,6 @@ export function ActiveOrderCard({
           {t.orderCancel}
         </button>
       ) : null}
-
-      {/* Passenger-only Ad Banner Carousel while waiting / riding */}
-      {ads.length > 0 && <AdBanner lang={lang} ads={ads} />}
     </div>
   );
 }

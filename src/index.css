@@ -161,6 +161,15 @@ input[type="number"] {
   -moz-appearance: textfield;
 }
 
+@keyframes adProgress {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
 /* Safe area helpers */
 .pt-safe {
   padding-top: max(12px, var(--safe-top));
