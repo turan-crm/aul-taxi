@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-aul-green: #10B981;
+  --color-aul-green-dark: #059669;
+  --color-aul-green-soft: #ECFDF5;
+  --color-aul-ink: #111827;
+}
+
+:root {
+  color-scheme: light;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background-color: #f3f4f6;
+  color: #111827;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Custom clean Leaflet overrides */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e9eef2;
+  outline: none;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(4px);
+  border-radius: 8px 0 0 8px !important;
+  padding: 2px 6px !important;
+  margin-top: 66px !important;
+  color: #6b7280 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #059669 !important;
+  text-decoration: none;
+}
+
+/* Keep all Leaflet panes/controls strictly beneath app chrome */
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 20 !important;
+}
+
+/* Hide default Leaflet zoom controls (we use clean floating mobile buttons) */
+.leaflet-control-zoom {
+  display: none !important;
+}
+
+/* Hide scrollbars inside horizontal chip strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Smooth searching pulse */
+@keyframes softPulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+/* Smooth center pin bounce on drag end */
+@keyframes pinSettle {
+  0% {
+    transform: translateY(-10px);
+  }
+  65% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.animate-pin-settle {
+  animation: pinSettle 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Drawer / modal fade & slide */
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 180ms ease-out;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0.92;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Remove number input arrows */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* Safe area helpers */
+.pt-safe {
+  padding-top: max(12px, var(--safe-top));
+}
+
+.pb-safe {
+  padding-bottom: max(14px, var(--safe-bottom));
+}
