@@ -1,29 +1,36 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
+export type SheetSnap = 'collapsed' | 'default' | 'expanded';
+
 interface BottomSheetProps {
   children: ReactNode;
-  isExpanded: boolean;
-  onToggleExpand: () => void;
+  collapsedContent?: ReactNode;
+  snap: SheetSnap;
+  onSnapChange: (snap: SheetSnap) => void;
   onHeightChange: (heightPx: number) => void;
   expandLabel: string;
   collapseLabel: string;
 }
 
 /**
- * Выдвижная нижняя карточка в стиле Яндекс Go с мягкими тенями,
- * поддержкой свайпа по ручке и автоизмерением высоты для точной центровки булавки на карте.
+ * Выдвижная нижняя карточка в стиле Яндекс Go с 3 состояниями:
+ * - collapsed: компактная полоска (~88px), чтобы свободно смотреть и двигать карту
+ * - default: стандартная карточка заказа
+ * - expanded: развёрнутая шторка для поиска адреса
  */
 export function BottomSheet({
   children,
-  isExpanded,
-  onToggleExpand,
+  collapsedContent,
+  snap,
+  onSnapChange,
   onHeightChange,
   expandLabel,
   collapseLabel,
 }: BottomSheetProps) {
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const startYRef = useRef<number | null>(null);
+  const didSwipeRef = useRef<boolean>(false);
 
   useEffect(() => {
     const el = sheetRef.current;
@@ -42,10 +49,11 @@ export function BottomSheet({
       observer.disconnect();
       window.removeEventListener('resize', report);
     };
-  }, [onHeightChange]);
+  }, [onHeightChange, snap]);
 
   const handleTouchStart = (e: React.TouchEvent) => {
     startYRef.current = e.touches[0].clientY;
+    didSwipeRef.current = false;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
@@ -53,12 +61,28 @@ export function BottomSheet({
     const deltaY = e.changedTouches[0].clientY - startYRef.current;
     startYRef.current = null;
 
-    if (deltaY < -35 && !isExpanded) {
-      onToggleExpand();
-    } else if (deltaY > 35 && isExpanded) {
-      onToggleExpand();
+    if (deltaY > 30) {
+      didSwipeRef.current = true;
+      if (snap === 'expanded') onSnapChange('default');
+      else if (snap === 'default') onSnapChange('collapsed');
+    } else if (deltaY < -30) {
+      didSwipeRef.current = true;
+      if (snap === 'collapsed') onSnapChange('default');
+      else if (snap === 'default') onSnapChange('expanded');
     }
   };
+
+  const handleTapToggle = () => {
+    if (didSwipeRef.current) {
+      didSwipeRef.current = false;
+      return;
+    }
+    if (snap === 'collapsed') onSnapChange('default');
+    else onSnapChange('collapsed');
+  };
+
+  const isCollapsed = snap === 'collapsed';
+  const isExpanded = snap === 'expanded';
 
   return (
     <section
@@ -66,44 +90,55 @@ export function BottomSheet({
       aria-label="Booking sheet"
       className="animate-sheet-up fixed inset-x-0 bottom-0 z-[480] mx-auto w-full max-w-xl rounded-t-[28px] bg-white shadow-[0_-10px_40px_rgba(17,24,39,0.14)] ring-1 ring-black/5 transition-[max-height] duration-300"
       style={{
-        maxHeight: isExpanded ? '84vh' : '72vh',
+        maxHeight: isCollapsed ? '104px' : isExpanded ? '84vh' : '72vh',
       }}
     >
-      {/* Drag handle */}
+      {/* Drag handle (large touch target for mobile) */}
       <div
+        id="btn-sheet-handle"
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        onClick={onToggleExpand}
+        onClick={handleTapToggle}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            onToggleExpand();
+            handleTapToggle();
           }
         }}
-        aria-label={isExpanded ? collapseLabel : expandLabel}
-        className="flex cursor-pointer flex-col items-center justify-center pb-0.5 pt-2 select-none"
+        aria-label={isCollapsed ? expandLabel : collapseLabel}
+        className="flex cursor-pointer flex-col items-center justify-center pb-1 pt-2.5 select-none"
       >
-        <span className="h-1 w-10 rounded-full bg-gray-200 transition hover:bg-gray-300" />
-        <span className="mt-0.5 text-gray-300">
-          {isExpanded ? (
-            <ChevronDown className="h-3.5 w-3.5" />
+        <span className="h-1.5 w-11 rounded-full bg-gray-300 transition hover:bg-[#10B981]" />
+        <span className="mt-0.5 text-gray-400">
+          {isCollapsed ? (
+            <ChevronUp className="h-4 w-4 text-[#10B981]" />
           ) : (
-            <ChevronUp className="h-3.5 w-3.5" />
+            <ChevronDown className="h-4 w-4" />
           )}
         </span>
       </div>
 
-      {/* Scrollable sheet body */}
-      <div
-        className="no-scrollbar overflow-y-auto px-4 pb-safe"
-        style={{
-          maxHeight: isExpanded ? 'calc(84vh - 30px)' : 'calc(72vh - 30px)',
-        }}
-      >
-        {children}
-      </div>
+      {/* Body */}
+      {isCollapsed && collapsedContent ? (
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          className="px-4 pb-safe"
+        >
+          {collapsedContent}
+        </div>
+      ) : (
+        <div
+          className="no-scrollbar overflow-y-auto px-4 pb-safe"
+          style={{
+            maxHeight: isExpanded ? 'calc(84vh - 36px)' : 'calc(72vh - 36px)',
+          }}
+        >
+          {children}
+        </div>
+      )}
     </section>
   );
 }

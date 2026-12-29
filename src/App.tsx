@@ -4,7 +4,7 @@ import { ActiveOrderCard } from './components/ActiveOrderCard';
 import { AdBanner } from './components/AdBanner';
 import { AdminScreen } from './components/AdminScreen';
 import { AuthModal } from './components/AuthModal';
-import { BottomSheet } from './components/BottomSheet';
+import { BottomSheet, type SheetSnap } from './components/BottomSheet';
 import { DriverScreen } from './components/DriverScreen';
 import { Header } from './components/Header';
 import { MapView, type PinMode } from './components/MapView';
@@ -138,7 +138,7 @@ export function App() {
   const [pinMode, setPinMode] = useState<PinMode>('A');
   const [isLocating, setIsLocating] = useState(false);
   const [bottomOffsetPx, setBottomOffsetPx] = useState(320);
-  const [sheetExpanded, setSheetExpanded] = useState(false);
+  const [sheetSnap, setSheetSnap] = useState<SheetSnap>('default');
   const [fitBoundsTrigger, setFitBoundsTrigger] = useState(0);
   const [, setFlySeq] = useState(0);
   const [flyToTarget, setFlyToTarget] = useState<{
@@ -675,7 +675,7 @@ export function App() {
     setToCoords(coords);
     setToQuery(getPlaceName(place, lang));
     setPinMode(null);
-    setSheetExpanded(false);
+    setSheetSnap('default');
   };
 
   const handleAddCustomPointB = (name: string) => {
@@ -703,13 +703,13 @@ export function App() {
     setToCoords(guessedCoords);
     setToQuery(name.trim());
     setPinMode(null);
-    setSheetExpanded(false);
+    setSheetSnap('default');
     void recordPlaceUsage(name, guessedCoords);
   };
 
   const handlePickBOnMap = () => {
     setPinMode('B');
-    setSheetExpanded(false);
+    setSheetSnap('default');
     const startCoords = toCoords ?? {
       lat: fromCoords.lat + 0.002,
       lng: fromCoords.lng + 0.002,
@@ -813,7 +813,7 @@ export function App() {
       setActiveOrder(order);
       saveActiveOrderId(isSupabaseConfigured && createdOrder ? order.id : null);
       setPinMode(null);
-      setSheetExpanded(false);
+      setSheetSnap('default');
       setHistory((prev) => {
         const next = [order, ...prev];
         saveTripHistory(next);
@@ -966,11 +966,37 @@ export function App() {
 
       {/* Passenger Bottom Sheet */}
       <BottomSheet
-        isExpanded={sheetExpanded}
-        onToggleExpand={() => setSheetExpanded((v) => !v)}
+        snap={sheetSnap}
+        onSnapChange={setSheetSnap}
         onHeightChange={setBottomOffsetPx}
         expandLabel={t.sheetExpand}
         collapseLabel={t.sheetCollapse}
+        collapsedContent={
+          <button
+            id="btn-sheet-collapsed-bar"
+            type="button"
+            onClick={() => setSheetSnap('default')}
+            className="flex w-full items-center justify-between gap-3 py-1 text-left"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 text-[13px] font-bold text-[#111827]">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
+                <span className="truncate">{displayFromName}</span>
+              </div>
+              <div className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gray-500">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#111827]" />
+                <span className="truncate">
+                  {activeOrder ? activeOrder.toName : toQuery || t.toPlaceholder}
+                </span>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-xl bg-[#10B981] px-3.5 py-2 text-[12px] font-extrabold text-white shadow-sm">
+              {activeOrder
+                ? formatPrice(activeOrder.price)
+                : formatPrice(Number(priceInputValue) || recommendedPrice)}
+            </span>
+          </button>
+        }
       >
         {activeOrder ? (
           <ActiveOrderCard
@@ -1137,7 +1163,7 @@ export function App() {
               onAddCustomPlace={handleAddCustomPointB}
               onPickOnMap={handlePickBOnMap}
               onFocusChange={(focused) => {
-                if (focused) setSheetExpanded(true);
+                if (focused) setSheetSnap('expanded');
               }}
             />
 
