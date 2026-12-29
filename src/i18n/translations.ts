@@ -70,9 +70,6 @@ export interface Translations {
   driverLiveGps: string;
   callBtn: string;
   whatsappBtn: string;
-  navigatorBtn: string;
-  openIn2Gis: string;
-  openInGoogleMaps: string;
   // Auth modal
   authTitle: string;
   authSubtitle: string;
@@ -316,9 +313,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     driverLiveGps: 'Тікелей GPS',
     callBtn: 'Қоңырау',
     whatsappBtn: 'WhatsApp',
-    navigatorBtn: 'Навигатор',
-    openIn2Gis: '2GIS-те ашу',
-    openInGoogleMaps: 'Google Maps',
     authTitle: 'Байланыс деректері',
     authSubtitle: 'Жүргізуші сізбен хабарласуы үшін бір рет енгізіңіз',
     authNameLabel: 'Атыңыз',
@@ -556,9 +550,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     driverLiveGps: 'Живой GPS',
     callBtn: 'Позвонить',
     whatsappBtn: 'WhatsApp',
-    navigatorBtn: 'Навигатор',
-    openIn2Gis: 'Открыть в 2GIS',
-    openInGoogleMaps: 'Google Maps',
     authTitle: 'Ваши контакты',
     authSubtitle: 'Введите один раз, чтобы водитель мог с вами связаться',
     authNameLabel: 'Имя',

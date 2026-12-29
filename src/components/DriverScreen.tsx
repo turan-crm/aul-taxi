@@ -5,7 +5,6 @@ import {
   CarFront,
   CheckCircle2,
   Clock,
-  ExternalLink,
   Flag,
   Loader2,
   Lock,
@@ -13,7 +12,6 @@ import {
   MapPin,
   MessageCircle,
   MessageSquareText,
-  Navigation,
   Phone,
   Power,
   Radio,
@@ -54,19 +52,16 @@ import {
 } from '../services/storage';
 import type {
   AdminSession,
+  Coordinates,
   DriverProfile,
   Language,
   OrderMessage,
   TripOrder,
 } from '../types/taxi';
-import {
-  build2GisLink,
-  buildGoogleMapsLink,
-  buildTelLink,
-  buildWhatsAppLink,
-} from '../utils/links';
+import { buildTelLink, buildWhatsAppLink } from '../utils/links';
 import { formatKzPhone, isValidKzPhone } from '../utils/phone';
 import { playChatMessageSound, playNewOrderSound } from '../utils/sound';
+import { DriverRouteMap } from './DriverRouteMap';
 import { OrderChatSheet } from './OrderChatSheet';
 
 interface DriverScreenProps {
@@ -119,7 +114,7 @@ export function DriverScreen({
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [feedToast, setFeedToast] = useState<string | null>(null);
-  const [showNavMenu, setShowNavMenu] = useState(false);
+  const [driverCoords, setDriverCoords] = useState<Coordinates | null>(null);
 
   // Realtime chat state
   const [chatOpen, setChatOpen] = useState(false);
@@ -326,6 +321,10 @@ export function DriverScreen({
 
     const watchId = navigator.geolocation.watchPosition(
       (pos) => {
+        setDriverCoords({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        });
         const now = Date.now();
         if (now - lastGpsSentRef.current < GPS_BROADCAST_INTERVAL_MS) return;
         lastGpsSentRef.current = now;
@@ -355,6 +354,7 @@ export function DriverScreen({
       navigator.geolocation.clearWatch(watchId);
       gps.cleanup();
       setGpsActive(false);
+      setDriverCoords(null);
     };
   }, [activeOrder?.id, activeOrder?.status, t.driverGpsError]);
 
@@ -513,7 +513,6 @@ export function DriverScreen({
 
     setSearchingOrders((prev) => prev.filter((o) => o.id !== order.id));
     setActiveOrder(accepted);
-    setShowNavMenu(false);
   };
 
   const handleAdvanceStatus = async () => {
@@ -551,11 +550,6 @@ export function DriverScreen({
     setSearchingOrders([]);
     onDriverChange(null);
   };
-
-  const navTargetCoords =
-    activeOrder?.status === 'accepted'
-      ? activeOrder.fromCoords
-      : activeOrder?.toCoords;
 
   return (
     <div className="fixed inset-0 z-[750] flex flex-col bg-[#F9FAFB] text-[#111827]">
@@ -1051,6 +1045,15 @@ export function DriverScreen({
                   </div>
                 </div>
 
+                {/* In-app free OpenStreetMap + OSRM route map (no external navigators) */}
+                <DriverRouteMap
+                  lang={lang}
+                  fromCoords={activeOrder.fromCoords}
+                  toCoords={activeOrder.toCoords}
+                  driverCoords={driverCoords}
+                  orderStatus={activeOrder.status}
+                />
+
                 {/* Chat button with unread badge */}
                 <button
                   id="btn-driver-open-chat"
@@ -1067,11 +1070,11 @@ export function DriverScreen({
                   )}
                 </button>
 
-                {/* Quick actions: Call, WhatsApp, Navigator */}
-                <div className="grid grid-cols-3 gap-2">
+                {/* Quick actions: Call & WhatsApp */}
+                <div className="grid grid-cols-2 gap-2">
                   <a
                     href={buildTelLink(activeOrder.passengerPhone)}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#F3F4F6] text-[12px] font-bold text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669]"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#F3F4F6] text-[13px] font-bold text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669]"
                   >
                     <Phone className="h-4 w-4 text-[#10B981]" />
                     <span>{t.callBtn}</span>
@@ -1080,43 +1083,12 @@ export function DriverScreen({
                     href={buildWhatsAppLink(activeOrder.passengerPhone)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#ECFDF5] text-[12px] font-bold text-[#059669] transition hover:bg-[#D1FAE5]"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#ECFDF5] text-[13px] font-bold text-[#059669] transition hover:bg-[#D1FAE5]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>{t.whatsappBtn}</span>
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowNavMenu((v) => !v)}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#111827] text-[12px] font-bold text-white transition hover:opacity-90"
-                  >
-                    <Navigation className="h-4 w-4" />
-                    <span>{t.navigatorBtn}</span>
-                  </button>
                 </div>
-
-                {showNavMenu && navTargetCoords && (
-                  <div className="grid grid-cols-2 gap-2 rounded-2xl bg-[#F9FAFB] p-2">
-                    <a
-                      href={build2GisLink(navTargetCoords)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white text-[12px] font-bold text-[#059669] shadow-sm ring-1 ring-gray-200 hover:bg-[#ECFDF5]"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>{t.openIn2Gis}</span>
-                    </a>
-                    <a
-                      href={buildGoogleMapsLink(navTargetCoords)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-white text-[12px] font-bold text-[#111827] shadow-sm ring-1 ring-gray-200 hover:bg-gray-50"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>{t.openInGoogleMaps}</span>
-                    </a>
-                  </div>
-                )}
 
                 <button
                   id="btn-driver-next-status"
