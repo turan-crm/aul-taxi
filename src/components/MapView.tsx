@@ -135,8 +135,12 @@ export function MapView({
 
   const getVisualCenterCoords = (map: L.Map): Coordinates => {
     const size = map.getSize();
-    const visibleHeight = Math.max(120, size.y - bottomOffsetRef.current);
-    const point = L.point(size.x / 2, visibleHeight / 2);
+    const topOffset = 68;
+    const visibleHeight = Math.max(
+      120,
+      size.y - topOffset - bottomOffsetRef.current
+    );
+    const point = L.point(size.x / 2, topOffset + visibleHeight / 2);
     const latLng = map.containerPointToLatLng(point);
     return { lat: latLng.lat, lng: latLng.lng };
   };
@@ -147,7 +151,8 @@ export function MapView({
     zoom: number,
     animate = true
   ) => {
-    const offsetY = bottomOffsetRef.current / 2;
+    const topOffset = 68;
+    const offsetY = (bottomOffsetRef.current - topOffset) / 2;
     const targetPoint = map.project([coords.lat, coords.lng], zoom);
     const shiftedCenter = map.unproject(
       targetPoint.add(L.point(0, offsetY)),

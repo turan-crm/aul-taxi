@@ -9,6 +9,7 @@ export interface Translations {
   locating: string;
   locationError: string;
   locationDenied: string;
+  locationSuccess: string;
   fromLabel: string;
   fromPlaceholder: string;
   landmarkPlaceholder: string;
@@ -265,6 +266,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     locating: 'Іздеуде...',
     locationError: 'Орынды анықтау мүмкін болмады. Картадан нүктені таңдаңыз.',
     locationDenied: 'Геолокацияға рұқсат берілмеді. Картадан таңдаңыз.',
+    locationSuccess: 'Орныңыз анықталды',
     fromLabel: 'Қайдан (А нүктесі)',
     fromPlaceholder: 'Шорнақ, картадан жылжытыңыз',
     landmarkPlaceholder: 'Қысқаша бағдар (мыс: дүкен, көпір жаны)',
@@ -513,6 +515,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     locating: 'Поиск...',
     locationError: 'Не удалось определить местоположение. Выберите точку на карте.',
     locationDenied: 'Доступ к геолокации запрещён. Укажите точку на карте.',
+    locationSuccess: 'Местоположение определено',
     fromLabel: 'Откуда (Точка А)',
     fromPlaceholder: 'Шорнак, двигайте карту',
     landmarkPlaceholder: 'Короткий ориентир (напр.: у магазина, моста)',

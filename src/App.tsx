@@ -541,6 +541,8 @@ export function App() {
     return bestDist <= 15 ? best : null;
   }, []);
 
+  const skipNextFitBoundsRef = useRef(false);
+
   // Build OSRM route whenever both A and B coordinates exist
   useEffect(() => {
     if (!toCoords) {
@@ -556,7 +558,11 @@ export function App() {
       .then((info) => {
         if (controller.signal.aborted) return;
         setRoute(info);
-        setFitBoundsTrigger((n) => n + 1);
+        if (skipNextFitBoundsRef.current) {
+          skipNextFitBoundsRef.current = false;
+        } else {
+          setFitBoundsTrigger((n) => n + 1);
+        }
       })
       .catch(() => {
         // aborted
@@ -579,6 +585,7 @@ export function App() {
   const handleCenterPinChange = useCallback(
     (coords: Coordinates, mode: 'A' | 'B') => {
       if (mode === 'A') {
+        skipNextFitBoundsRef.current = true;
         setFromCoords(coords);
         const nearest = findNearestSettlement(coords);
         if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
@@ -619,25 +626,49 @@ export function App() {
     }
 
     setIsLocating(true);
+
+    const onSuccess = (pos: GeolocationPosition) => {
+      const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      skipNextFitBoundsRef.current = true;
+      setFromCoords(coords);
+      setPinMode('A');
+      setSheetSnap('default');
+
+      const nearest = findNearestSettlement(coords);
+      if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
+        setFromSettlementId(nearest.id);
+        const nearestName = lang === 'kk' ? nearest.nameKk : nearest.nameRu;
+        showToast(`${t.locationSuccess}: ${nearestName}`);
+      } else {
+        showToast(t.locationSuccess);
+      }
+
+      flyTo(coords, 16);
+      setIsLocating(false);
+    };
+
+    const onFinalError = (err: GeolocationPositionError) => {
+      setIsLocating(false);
+      showToast(
+        err.code === err.PERMISSION_DENIED ? t.locationDenied : t.locationError
+      );
+    };
+
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        setFromCoords(coords);
-        setPinMode('A');
-        const nearest = findNearestSettlement(coords);
-        if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
-          setFromSettlementId(nearest.id);
-        }
-        flyTo(coords, 16);
-        setIsLocating(false);
-      },
+      onSuccess,
       (err) => {
-        setIsLocating(false);
-        showToast(
-          err.code === err.PERMISSION_DENIED ? t.locationDenied : t.locationError
-        );
+        if (err.code === err.PERMISSION_DENIED) {
+          onFinalError(err);
+          return;
+        }
+        // Fallback to network/Wi-Fi positioning if high-accuracy GPS times out
+        navigator.geolocation.getCurrentPosition(onSuccess, onFinalError, {
+          enableHighAccuracy: false,
+          timeout: 12000,
+          maximumAge: 60000,
+        });
       },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 }
+      { enableHighAccuracy: true, timeout: 7000, maximumAge: 10000 }
     );
   };
 
