@@ -30,7 +30,8 @@ import {
 } from './config/pricing';
 import { SAURAN_SETTLEMENTS } from './data/defaultPlaces';
 import { formatDuration, formatPrice, TRANSLATIONS } from './i18n/translations';
-import { fetchRoute, haversineKm } from './services/routingService';
+import { detectArea, normalizeText } from './services/placesService';
+import { fetchRoute, haversineKm, reverseGeocode } from './services/routingService';
 import {
   createOrderDb,
   createOrderGpsChannel,
@@ -77,6 +78,7 @@ import type {
   LiveGpsPayload,
   OrderMessage,
   Place,
+  PlaceArea,
   RideFormat,
   RideScope,
   RouteInfo,
@@ -121,6 +123,8 @@ export function App() {
 
   // Point A (default: Shornak)
   const [fromSettlementId, setFromSettlementId] = useState<string>('shornak');
+  const [fromCustomAddress, setFromCustomAddress] = useState<string | null>(null);
+  const [fromCustomArea, setFromCustomArea] = useState<PlaceArea | null>(null);
   const [fromCoords, setFromCoords] = useState<Coordinates>(
     MAP_CONFIG.DEFAULT_CENTER
   );
@@ -488,7 +492,7 @@ export function App() {
     []
   );
 
-  const fromArea = fromSettlement.area;
+  const fromArea = fromCustomArea ?? fromSettlement.area;
   const toArea = toSettlement.area;
 
   const recommendedPrice = useMemo(
@@ -517,8 +521,10 @@ export function App() {
     Number(customPrice) !== recommendedPrice;
 
   const displayFromName = useMemo(
-    () => (lang === 'kk' ? fromSettlement.nameKk : fromSettlement.nameRu),
-    [fromSettlement, lang]
+    () =>
+      fromCustomAddress ??
+      (lang === 'kk' ? fromSettlement.nameKk : fromSettlement.nameRu),
+    [fromCustomAddress, fromSettlement, lang]
   );
 
   const displayToName = useMemo(() => {
@@ -543,6 +549,54 @@ export function App() {
   }, []);
 
   const skipNextFitBoundsRef = useRef(false);
+  const reverseAbortRef = useRef<AbortController | null>(null);
+
+  const resolvePointAAddress = useCallback(
+    async (coords: Coordinates, notifyToast: boolean) => {
+      reverseAbortRef.current?.abort();
+      const controller = new AbortController();
+      reverseAbortRef.current = controller;
+
+      const geoArea = detectArea(coords);
+      setFromCustomArea(geoArea);
+      setFromCustomAddress(
+        `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`
+      );
+
+      const addr = await reverseGeocode(coords, lang, controller.signal);
+      if (controller.signal.aborted) return;
+
+      if (addr) {
+        setFromCustomAddress(addr);
+        const norm = normalizeText(addr);
+        const detectedArea: PlaceArea = norm.includes('турк')
+          ? 'turkestan'
+          : norm.includes('шорн')
+            ? 'shornak'
+            : geoArea;
+        setFromCustomArea(detectedArea);
+
+        const matchedSettlement = SAURAN_SETTLEMENTS.find(
+          (s) =>
+            norm.includes(normalizeText(s.nameKk)) ||
+            norm.includes(normalizeText(s.nameRu))
+        );
+        if (
+          matchedSettlement &&
+          !(rideScope === 'village' && matchedSettlement.id === 'turkestan')
+        ) {
+          setFromSettlementId(matchedSettlement.id);
+        }
+
+        if (notifyToast) {
+          showToast(`${t.locationSuccess}: ${addr}`);
+        }
+      } else if (notifyToast) {
+        showToast(t.locationSuccess);
+      }
+    },
+    [lang, rideScope, showToast, t.locationSuccess]
+  );
 
   // Build OSRM route whenever both A and B coordinates exist
   useEffect(() => {
@@ -588,15 +642,12 @@ export function App() {
       if (mode === 'A') {
         skipNextFitBoundsRef.current = true;
         setFromCoords(coords);
-        const nearest = findNearestSettlement(coords);
-        if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
-          setFromSettlementId(nearest.id);
-        }
+        void resolvePointAAddress(coords, false);
       } else {
         setToCoords(coords);
       }
     },
-    [findNearestSettlement, rideScope]
+    [resolvePointAAddress]
   );
 
   const handleSelectFromSettlement = (id: string) => {
@@ -604,6 +655,8 @@ export function App() {
     if (!found) return;
     const coords = { lat: found.lat, lng: found.lng };
     setFromSettlementId(id);
+    setFromCustomAddress(null);
+    setFromCustomArea(null);
     setFromCoords(coords);
     setCustomPrice(null);
     setOpenSettlementPicker(null);
@@ -636,18 +689,10 @@ export function App() {
       setFromCoords(coords);
       setPinMode('A');
       setSheetSnap('default');
-
-      const nearest = findNearestSettlement(coords);
-      if (nearest && !(rideScope === 'village' && nearest.id === 'turkestan')) {
-        setFromSettlementId(nearest.id);
-        const nearestName = lang === 'kk' ? nearest.nameKk : nearest.nameRu;
-        showToast(`${t.locationSuccess}: ${nearestName}`);
-      } else {
-        showToast(t.locationSuccess);
-      }
-
+      setOpenSettlementPicker(null);
       flyTo(coords, 16);
       setIsLocating(false);
+      void resolvePointAAddress(coords, true);
     };
 
     const onFinalError = (err: GeolocationPositionError) => {
@@ -717,6 +762,8 @@ export function App() {
 
     setFromSettlementId(prevToId);
     setToSettlementId(prevFromId);
+    setFromCustomAddress(null);
+    setFromCustomArea(null);
     setFromLandmark(prevToLandmark);
     setToLandmark(prevFromLandmark);
 

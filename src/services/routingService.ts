@@ -125,7 +125,7 @@ export async function reverseGeocode(
     lat: coords.lat.toFixed(6),
     lon: coords.lng.toFixed(6),
     format: 'jsonv2',
-    zoom: '17',
+    zoom: '18',
     addressdetails: '1',
     'accept-language': lang === 'kk' ? 'kk,ru' : 'ru,kk',
   });
@@ -140,21 +140,33 @@ export async function reverseGeocode(
       name?: string;
       address?: {
         road?: string;
+        pedestrian?: string;
+        residential?: string;
         house_number?: string;
         village?: string;
         town?: string;
         city?: string;
+        hamlet?: string;
         suburb?: string;
         neighbourhood?: string;
       };
     };
     const addr = data.address ?? {};
-    const locality = addr.village || addr.town || addr.city || '';
-    const street = addr.road
+    const locality =
+      addr.village || addr.town || addr.city || addr.hamlet || '';
+    const roadName =
+      addr.road ||
+      addr.pedestrian ||
+      addr.residential ||
+      data.name ||
+      addr.neighbourhood ||
+      addr.suburb ||
+      '';
+    const street = roadName
       ? addr.house_number
-        ? `${addr.road}, ${addr.house_number}`
-        : addr.road
-      : data.name || addr.neighbourhood || addr.suburb || '';
+        ? `${roadName}, ${addr.house_number}`
+        : roadName
+      : '';
 
     if (locality && street && !street.includes(locality)) {
       return `${locality}, ${street}`;
