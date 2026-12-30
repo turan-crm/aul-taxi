@@ -16,6 +16,7 @@ import { AdBanner } from './components/AdBanner';
 import { AdminScreen } from './components/AdminScreen';
 import { AuthModal } from './components/AuthModal';
 import { BottomSheet, type SheetSnap } from './components/BottomSheet';
+import { DriverRatingModal } from './components/DriverRatingModal';
 import { DriverScreen } from './components/DriverScreen';
 import { Header } from './components/Header';
 import { InstallPwaModal } from './components/InstallPwaModal';
@@ -83,7 +84,11 @@ import type {
   TripOrder,
   UserProfile,
 } from './types/taxi';
-import { playChatMessageSound } from './utils/sound';
+import {
+  playChatMessageSound,
+  playStatusSound,
+  speakTripGreeting,
+} from './utils/sound';
 import {
   isPwaStandalone,
   type BeforeInstallPromptEvent,
@@ -109,6 +114,7 @@ export function App() {
   // Screen mode: always Passenger by default
   const [driverModeOpen, setDriverModeOpen] = useState(false);
   const [adminModeOpen, setAdminModeOpen] = useState(false);
+  const [ratingOrder, setRatingOrder] = useState<TripOrder | null>(null);
 
   // Passenger Realtime Chat state
   const [chatOpen, setChatOpen] = useState(false);
@@ -385,6 +391,7 @@ export function App() {
         ...updated,
         driver: driverInfo,
       };
+      const prevStatus = activeOrder.status;
       setActiveOrder(merged);
 
       setHistory((prev) => {
@@ -392,6 +399,17 @@ export function App() {
         saveTripHistory(next);
         return next;
       });
+
+      if (updated.status !== prevStatus) {
+        if (updated.status === 'accepted' || updated.status === 'arrived') {
+          playStatusSound();
+        } else if (updated.status === 'in_progress') {
+          speakTripGreeting('start', lang);
+        } else if (updated.status === 'completed') {
+          speakTripGreeting('end', lang);
+          setRatingOrder(merged);
+        }
+      }
 
       if (updated.status === 'completed' || updated.status === 'cancelled') {
         saveActiveOrderId(null);
@@ -402,7 +420,7 @@ export function App() {
 
     return unsubscribe;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeOrder?.id]);
+  }, [activeOrder?.id, lang]);
 
   // ---------- Live GPS Broadcast Receiver (`order-gps-{order_id}`) ----------
   useEffect(() => {
@@ -1525,6 +1543,36 @@ export function App() {
           onBackToPassenger={() => setAdminModeOpen(false)}
         />
       )}
+
+      {/* Post-trip Driver Rating Modal */}
+      <DriverRatingModal
+        isOpen={Boolean(ratingOrder)}
+        lang={lang}
+        order={ratingOrder}
+        onSubmit={(orderId, rating, comment) => {
+          try {
+            const raw = localStorage.getItem('aul_taxi_driver_ratings');
+            const list = raw ? (JSON.parse(raw) as unknown[]) : [];
+            list.push({
+              orderId,
+              driverId: ratingOrder?.driver?.id ?? null,
+              rating,
+              comment,
+              createdAt: new Date().toISOString(),
+            });
+            localStorage.setItem('aul_taxi_driver_ratings', JSON.stringify(list));
+          } catch {
+            // Ignore storage errors
+          }
+          setRatingOrder(null);
+          showToast(
+            lang === 'kk'
+              ? 'Бағаңыз үшін рақмет!'
+              : 'Спасибо за вашу оценку!'
+          );
+        }}
+        onClose={() => setRatingOrder(null)}
+      />
     </div>
   );
 }
