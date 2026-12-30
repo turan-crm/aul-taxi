@@ -47,23 +47,25 @@ export function RideOptions({
     <div className="space-y-3">
       {/* Format selector: village mode = full cabin only; district mode = 1, 2, 3, 4 + full cabin */}
       {villageOnlyFullCabin ? (
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-[#ECFDF5] px-3 py-2 text-[12px] font-bold text-[#059669]">
-          <span className="inline-flex items-center gap-1.5">
-            <Car className="h-4 w-4 shrink-0" />
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#CBE6C7] bg-[#EEF8ED] px-3.5 py-2.5 text-[12px] font-bold text-[#367532]">
+          <span className="inline-flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#60B45A] text-white">
+              <Car className="h-3.5 w-3.5 shrink-0" />
+            </span>
             <span>{t.fullCabin}</span>
           </span>
-          <span className="text-[11px] font-semibold text-[#059669]/80">
+          <span className="text-[11px] font-semibold text-[#367532]/80">
             {t.villageOnlyFullCabin}
           </span>
         </div>
       ) : (
         <div>
-          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-gray-400">
-            <Users className="h-3.5 w-3.5" />
+          <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B7882]">
+            <Users className="h-3.5 w-3.5 text-[#60B45A]" />
             <span>{t.formatLabel}</span>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 rounded-2xl bg-[#F3F6F3] p-1 border border-[#E2E8E2]">
             {SEAT_OPTIONS.map((count) => {
               const active = format === count;
               return (
@@ -72,12 +74,12 @@ export function RideOptions({
                   id={`btn-seat-${count}`}
                   type="button"
                   onClick={() => onFormatChange(count)}
-                  className={`flex h-10 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold transition active:scale-95 ${
+                  className={`flex h-9 shrink-0 items-center justify-center rounded-xl text-[13px] font-extrabold transition active:scale-95 ${
                     count === 1 ? 'px-2.5 whitespace-nowrap' : 'w-9'
                   } ${
                     active
-                      ? 'bg-[#10B981] text-white shadow-[0_4px_12px_rgba(16,185,129,0.28)]'
-                      : 'bg-[#F3F4F6] text-[#111827] hover:bg-gray-200/80'
+                      ? 'brand-btn'
+                      : 'text-[#0F1B24] hover:bg-white/80'
                   }`}
                 >
                   {count === 1 ? t.seatOne : count}
@@ -89,10 +91,10 @@ export function RideOptions({
               id="btn-seat-full"
               type="button"
               onClick={() => onFormatChange('full')}
-              className={`flex h-10 min-w-0 flex-1 items-center justify-center gap-1 rounded-xl px-2.5 text-[12px] font-bold whitespace-nowrap transition active:scale-95 ${
+              className={`flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl px-2.5 text-[12px] font-extrabold whitespace-nowrap transition active:scale-95 ${
                 format === 'full'
-                  ? 'bg-[#111827] text-white shadow-[0_4px_12px_rgba(17,24,39,0.22)]'
-                  : 'bg-[#F3F4F6] text-[#111827] hover:bg-gray-200/80'
+                  ? 'ink-btn'
+                  : 'text-[#0F1B24] hover:bg-white/80'
               }`}
             >
               <Car className="h-3.5 w-3.5 shrink-0" />
@@ -102,15 +104,15 @@ export function RideOptions({
         </div>
       )}
 
-      {/* Editable Price field with -50 / +50 stepper buttons (NO payment selector!) */}
-      <div className="rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2.5 transition focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10B981]/12">
-        <div className="mb-2 flex items-center justify-between gap-2">
+      {/* Editable Price field with -50 / +50 stepper buttons */}
+      <div className="rounded-[22px] border border-[#E2E8E2] bg-gradient-to-b from-[#F7FAF7] to-[#FFFFFF] px-3.5 py-3 shadow-[0_4px_16px_rgba(15,27,36,0.04)] transition focus-within:border-[#60B45A] focus-within:ring-4 focus-within:ring-[#60B45A]/15">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
           {recommendedPrice === null ? (
-            <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+            <span className="inline-flex items-center rounded-full bg-[#EEF8ED] px-2.5 py-0.5 text-[11px] font-bold text-[#367532] ring-1 ring-[#CBE6C7]">
               {t.enterOwnPriceLabel}
             </span>
           ) : (
-            <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+            <span className="inline-flex items-center rounded-full bg-[#EEF8ED] px-2.5 py-0.5 text-[11px] font-bold text-[#367532] ring-1 ring-[#CBE6C7]">
               {isPriceCustom ? t.customPriceNote : t.recommendedPriceLabel}
             </span>
           )}
@@ -119,7 +121,7 @@ export function RideOptions({
             <button
               type="button"
               onClick={onResetPrice}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669] transition hover:underline"
+              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#367532] transition hover:underline"
             >
               <RotateCcw className="h-3 w-3" />
               <span>
@@ -127,7 +129,7 @@ export function RideOptions({
               </span>
             </button>
           ) : (
-            <span className="text-[11px] font-medium text-gray-500">
+            <span className="text-[11px] font-semibold text-[#5B6770]">
               {recommendedPrice !== null
                 ? formatPrice(recommendedPrice)
                 : t.enterOwnPriceHint}
@@ -142,7 +144,7 @@ export function RideOptions({
             onClick={() => handleStepPrice(-PRICE_STEP)}
             disabled={hasValidPrice && numericCurrent <= PRICING_CONFIG.minPrice}
             aria-label="-50 ₸"
-            className="flex h-11 w-14 shrink-0 items-center justify-center gap-0.5 rounded-xl border border-gray-200 bg-white text-[13px] font-extrabold text-[#111827] shadow-sm transition hover:bg-gray-100 active:scale-95 disabled:opacity-40"
+            className="flex h-11 w-[60px] shrink-0 items-center justify-center gap-0.5 rounded-full border border-[#DCE5DB] bg-white text-[13px] font-extrabold text-[#0F1B24] shadow-[0_2px_8px_rgba(15,27,36,0.06)] transition hover:bg-[#F3F6F3] active:scale-95 disabled:opacity-40"
           >
             <Minus className="h-3.5 w-3.5" />
             <span>50</span>
@@ -163,9 +165,9 @@ export function RideOptions({
                 onPriceChange(cleaned);
               }}
               aria-label={t.priceLabel}
-              className="w-[92px] bg-transparent text-center text-[24px] font-extrabold tracking-tight text-[#111827] placeholder:text-gray-300 focus:outline-none"
+              className="w-[96px] bg-transparent text-center text-[27px] font-extrabold tracking-[-0.03em] text-[#0F1B24] placeholder:text-[#C5CFC8] focus:outline-none"
             />
-            <span className="text-[20px] font-bold text-[#10B981]">₸</span>
+            <span className="text-[21px] font-extrabold text-[#60B45A]">₸</span>
           </div>
 
           <button
@@ -174,7 +176,7 @@ export function RideOptions({
             onClick={() => handleStepPrice(PRICE_STEP)}
             disabled={hasValidPrice && numericCurrent >= PRICING_CONFIG.maxPrice}
             aria-label="+50 ₸"
-            className="flex h-11 w-14 shrink-0 items-center justify-center gap-0.5 rounded-xl border border-[#10B981]/30 bg-[#ECFDF5] text-[13px] font-extrabold text-[#059669] shadow-sm transition hover:bg-[#D1FAE5] active:scale-95 disabled:opacity-40"
+            className="flex h-11 w-[60px] shrink-0 items-center justify-center gap-0.5 rounded-full border border-[#CBE6C7] bg-[#EEF8ED] text-[13px] font-extrabold text-[#367532] shadow-[0_2px_8px_rgba(96,180,90,0.16)] transition hover:bg-[#DFF2DC] active:scale-95 disabled:opacity-40"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>50</span>

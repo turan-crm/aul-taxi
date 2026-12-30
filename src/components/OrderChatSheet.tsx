@@ -68,26 +68,26 @@ export function OrderChatSheet({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[820] flex items-end justify-center bg-[#111827]/45 backdrop-blur-[2px]"
+      className="animate-fade-in fixed inset-0 z-[820] flex items-end justify-center bg-[#0F1B24]/45 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
-        className="animate-sheet-up flex h-[78vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_-14px_40px_rgba(17,24,39,0.26)]"
+        className="animate-sheet-up flex h-[78vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-white shadow-[0_-14px_40px_rgba(15,27,36,0.26)]"
       >
         {/* Chat header */}
-        <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-[#EAEFEA] px-4 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#ECFDF5] text-[#059669]">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#EEF8ED] text-[#367532]">
               <MessageCircle className="h-5 w-5" />
             </span>
             <div className="min-w-0">
-              <div className="truncate text-[15px] font-extrabold text-[#111827]">
+              <div className="truncate text-[15px] font-extrabold text-[#0F1B24]">
                 {peerName || t.chatTitle}
               </div>
-              <div className="text-[11px] font-semibold text-[#059669]">
+              <div className="text-[11px] font-semibold text-[#367532]">
                 {t.chatTitle} · #{orderId.slice(-4).toUpperCase()}
               </div>
             </div>
@@ -97,14 +97,14 @@ export function OrderChatSheet({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition hover:bg-gray-200"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-600 transition hover:bg-[#E2E8E2]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Messages list */}
-        <div className="flex-1 space-y-2.5 overflow-y-auto bg-[#F9FAFB] p-4">
+        <div className="flex-1 space-y-2.5 overflow-y-auto bg-[#F6F9F6] p-4">
           {messages.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <MessageCircle className="h-10 w-10 text-gray-300" />
@@ -123,8 +123,8 @@ export function OrderChatSheet({
                   <div
                     className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-[14px] font-medium leading-snug shadow-sm ${
                       isMine
-                        ? 'rounded-br-md bg-[#10B981] text-white'
-                        : 'rounded-bl-md bg-white text-[#111827] ring-1 ring-black/5'
+                        ? 'rounded-br-md bg-[#60B45A] text-white'
+                        : 'rounded-bl-md bg-white text-[#0F1B24] ring-1 ring-black/5'
                     }`}
                   >
                     <div>{msg.message}</div>
@@ -144,9 +144,9 @@ export function OrderChatSheet({
         </div>
 
         {/* Footer: Quick chips + Input (or locked closed banner) */}
-        <div className="border-t border-gray-100 bg-white p-3 pb-safe">
+        <div className="border-t border-[#EAEFEA] bg-white p-3 pb-safe">
           {isClosed ? (
-            <div className="flex items-center justify-center gap-2 rounded-2xl bg-gray-100 px-4 py-3 text-[13px] font-bold text-gray-500">
+            <div className="flex items-center justify-center gap-2 rounded-2xl bg-[#F0F4F0] px-4 py-3 text-[13px] font-bold text-gray-500">
               <Lock className="h-4 w-4 shrink-0" />
               <span>{t.chatClosedBanner}</span>
             </div>
@@ -160,7 +160,7 @@ export function OrderChatSheet({
                     type="button"
                     disabled={sending}
                     onClick={() => handleSubmit(reply)}
-                    className="shrink-0 rounded-full bg-[#ECFDF5] px-3 py-1.5 text-[12px] font-bold text-[#059669] transition hover:bg-[#D1FAE5] active:scale-95 disabled:opacity-60"
+                    className="shrink-0 rounded-full bg-[#EEF8ED] px-3 py-1.5 text-[12px] font-bold text-[#367532] transition hover:bg-[#DFF2DC] active:scale-95 disabled:opacity-60"
                   >
                     {reply}
                   </button>
@@ -182,14 +182,14 @@ export function OrderChatSheet({
                   onChange={(e) => setText(e.target.value)}
                   placeholder={t.chatPlaceholder}
                   autoComplete="off"
-                  className="h-11 min-w-0 flex-1 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 text-[14px] font-medium text-[#111827] placeholder:text-gray-400 focus:border-[#10B981] focus:bg-white focus:outline-none"
+                  className="h-11 min-w-0 flex-1 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 text-[14px] font-medium text-[#0F1B24] placeholder:text-gray-400 focus:border-[#60B45A] focus:bg-white focus:outline-none"
                 />
                 <button
                   id="btn-chat-send"
                   type="submit"
                   disabled={!text.trim() || sending}
                   aria-label={t.chatSend}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#10B981] text-white shadow-sm transition hover:bg-[#059669] active:scale-95 disabled:opacity-45"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#60B45A] text-white shadow-sm transition hover:bg-[#367532] active:scale-95 disabled:opacity-45"
                 >
                   <Send className="h-4 w-4" />
                 </button>

@@ -68,16 +68,16 @@ export function ActiveOrderCard({
       {/* Status banner */}
       <div
         className={`flex items-center gap-3 rounded-2xl p-3.5 ${
-          isCancelled ? 'bg-gray-100' : 'bg-[#ECFDF5]'
+          isCancelled ? 'bg-[#F0F4F0]' : 'bg-[#EEF8ED]'
         }`}
       >
         <div className="relative flex h-11 w-11 shrink-0 items-center justify-center">
           {(isSearching || order.status === 'accepted') && (
-            <span className="animate-soft-pulse absolute inset-0 rounded-full bg-[#10B981]/30" />
+            <span className="animate-soft-pulse absolute inset-0 rounded-full bg-[#60B45A]/30" />
           )}
           <span
             className={`relative flex h-10 w-10 items-center justify-center rounded-full shadow-sm ${
-              isCancelled ? 'bg-gray-400 text-white' : 'bg-[#10B981] text-white'
+              isCancelled ? 'bg-gray-400 text-white' : 'bg-[#60B45A] text-white'
             }`}
           >
             {isCancelled ? (
@@ -92,10 +92,10 @@ export function ActiveOrderCard({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="truncate text-[16px] font-extrabold text-[#111827]">
+            <h2 className="truncate text-[16px] font-extrabold text-[#0F1B24]">
               {formatOrderStatus(order.status, lang)}
             </h2>
-            <span className="shrink-0 rounded-lg bg-white px-2 py-0.5 text-[11px] font-bold text-[#059669] shadow-sm">
+            <span className="shrink-0 rounded-lg bg-white px-2 py-0.5 text-[11px] font-bold text-[#367532] shadow-sm">
               #{order.id.slice(-4).toUpperCase()}
             </span>
           </div>
@@ -107,13 +107,13 @@ export function ActiveOrderCard({
 
       {/* Live GPS distance & ETA bar */}
       {hasLiveGps && driverRoute && !isFinished && (
-        <div className="flex items-center justify-between rounded-2xl border border-[#10B981]/25 bg-white px-3.5 py-2.5 shadow-sm">
-          <div className="flex items-center gap-2 text-[12px] font-bold text-[#059669]">
+        <div className="flex items-center justify-between rounded-2xl border border-[#60B45A]/25 bg-white px-3.5 py-2.5 shadow-sm">
+          <div className="flex items-center gap-2 text-[12px] font-bold text-[#367532]">
             <Radio className="h-4 w-4 animate-pulse" />
             <span>{t.driverEtaTitle}</span>
           </div>
-          <div className="flex items-center gap-2 text-[14px] font-extrabold text-[#111827]">
-            <span className="text-[#059669]">
+          <div className="flex items-center gap-2 text-[14px] font-extrabold text-[#0F1B24]">
+            <span className="text-[#367532]">
               {driverRoute.distanceKm} {t.kmUnit}
             </span>
             <span className="text-gray-300">·</span>
@@ -124,10 +124,10 @@ export function ActiveOrderCard({
 
       {/* Driver info + Chat / Call / WhatsApp buttons */}
       {order.driver && (
-        <div className="space-y-2.5 rounded-2xl border border-gray-100 bg-white p-3.5 shadow-sm">
+        <div className="space-y-2.5 rounded-2xl border border-[#EAEFEA] bg-white p-3.5 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <div className="truncate text-[15px] font-extrabold text-[#111827]">
+              <div className="truncate text-[15px] font-extrabold text-[#0F1B24]">
                 {order.driver.name}
               </div>
               <div className="mt-0.5 truncate text-[12px] font-semibold text-gray-500">
@@ -135,7 +135,7 @@ export function ActiveOrderCard({
                 {order.driver.carColor ? ` · ${order.driver.carColor}` : ''}
               </div>
             </div>
-            <span className="shrink-0 rounded-xl border border-gray-200 bg-[#F9FAFB] px-2.5 py-1 text-[13px] font-extrabold tracking-wider text-[#111827]">
+            <span className="shrink-0 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-2.5 py-1 text-[13px] font-extrabold tracking-wider text-[#0F1B24]">
               {order.driver.carNumber}
             </span>
           </div>
@@ -146,12 +146,12 @@ export function ActiveOrderCard({
                 id="btn-passenger-open-chat"
                 type="button"
                 onClick={onOpenChat}
-                className="relative flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#10B981] text-[12px] font-bold text-white shadow-sm transition hover:bg-[#059669] active:scale-95"
+                className="relative flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#60B45A] text-[12px] font-bold text-white shadow-sm transition hover:bg-[#367532] active:scale-95"
               >
                 <MessageSquareText className="h-4 w-4 shrink-0" />
                 <span>{t.chatBtn}</span>
                 {unreadChatCount > 0 && (
-                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#111827] px-1 text-[10px] font-extrabold text-white shadow">
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#0F1B24] px-1 text-[10px] font-extrabold text-white shadow">
                     {unreadChatCount}
                   </span>
                 )}
@@ -159,16 +159,16 @@ export function ActiveOrderCard({
             )}
             <a
               href={buildTelLink(order.driver.phone)}
-              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#F3F4F6] text-[12px] font-bold text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669]"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#F3F6F3] text-[12px] font-bold text-[#0F1B24] transition hover:bg-[#EEF8ED] hover:text-[#367532]"
             >
-              <Phone className="h-4 w-4 text-[#10B981]" />
+              <Phone className="h-4 w-4 text-[#60B45A]" />
               <span>{t.callBtn}</span>
             </a>
             <a
               href={buildWhatsAppLink(order.driver.phone)}
               target="_blank"
               rel="noreferrer"
-              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#ECFDF5] text-[12px] font-bold text-[#059669] transition hover:bg-[#D1FAE5]"
+              className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-[#EEF8ED] text-[12px] font-bold text-[#367532] transition hover:bg-[#DFF2DC]"
             >
               <MessageCircle className="h-4 w-4" />
               <span>{t.whatsappBtn}</span>
@@ -183,12 +183,12 @@ export function ActiveOrderCard({
           id="btn-passenger-open-chat"
           type="button"
           onClick={onOpenChat}
-          className="relative flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[13px] font-bold text-white shadow-sm transition hover:bg-[#059669]"
+          className="relative flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[13px] font-bold text-white shadow-sm transition hover:bg-[#367532]"
         >
           <MessageSquareText className="h-4 w-4" />
           <span>{t.chatBtn}</span>
           {unreadChatCount > 0 && (
-            <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#059669]">
+            <span className="ml-1 rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#367532]">
               {unreadChatCount}
             </span>
           )}
@@ -196,18 +196,18 @@ export function ActiveOrderCard({
       )}
 
       {/* Route details */}
-      <div className="space-y-2 rounded-2xl border border-gray-100 bg-[#F9FAFB] p-3">
+      <div className="space-y-2 rounded-2xl border border-[#EAEFEA] bg-[#F6F9F6] p-3">
         <div className="flex items-start gap-2.5">
-          <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
+          <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-[#60B45A]">
             <span className="h-1.5 w-1.5 rounded-full bg-white" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-bold text-[#111827]">
+            <div className="truncate text-[13px] font-bold text-[#0F1B24]">
               {order.fromName}
             </div>
             {order.fromLandmark && (
               <div className="mt-0.5 flex items-center gap-1 text-[11px] text-gray-500">
-                <MapPin className="h-3 w-3 shrink-0 text-[#10B981]" />
+                <MapPin className="h-3 w-3 shrink-0 text-[#60B45A]" />
                 <span className="truncate">{order.fromLandmark}</span>
               </div>
             )}
@@ -215,10 +215,10 @@ export function ActiveOrderCard({
         </div>
 
         <div className="flex items-start gap-2.5">
-          <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#111827]">
+          <span className="mt-1 flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-[4px] bg-[#0F1B24]">
             <span className="h-1.5 w-1.5 rounded-[1px] bg-white" />
           </span>
-          <div className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#111827]">
+          <div className="min-w-0 flex-1 truncate text-[13px] font-bold text-[#0F1B24]">
             {order.toName}
           </div>
         </div>
@@ -226,19 +226,19 @@ export function ActiveOrderCard({
 
       {/* Format & price */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-2xl border border-gray-100 bg-[#F9FAFB] px-3 py-2">
+        <div className="rounded-2xl border border-[#EAEFEA] bg-[#F6F9F6] px-3 py-2">
           <div className="text-[10px] font-semibold text-gray-400">
             {t.orderSummaryFormat}
           </div>
-          <div className="text-[13px] font-extrabold text-[#111827]">
+          <div className="text-[13px] font-extrabold text-[#0F1B24]">
             {formatRideFormat(order.rideFormat, lang)}
           </div>
         </div>
-        <div className="rounded-2xl border border-[#10B981]/20 bg-[#ECFDF5] px-3 py-2">
-          <div className="text-[10px] font-semibold text-[#059669]">
+        <div className="rounded-2xl border border-[#60B45A]/20 bg-[#EEF8ED] px-3 py-2">
+          <div className="text-[10px] font-semibold text-[#367532]">
             {t.orderSummaryPrice}
           </div>
-          <div className="text-[15px] font-extrabold text-[#059669]">
+          <div className="text-[15px] font-extrabold text-[#367532]">
             {formatPrice(order.price)}
           </div>
         </div>
@@ -247,7 +247,7 @@ export function ActiveOrderCard({
       {order.distanceKm && order.durationMin && !hasLiveGps && (
         <div className="flex items-center justify-center gap-4 text-[12px] font-semibold text-gray-500">
           <span className="inline-flex items-center gap-1">
-            <Route className="h-3.5 w-3.5 text-[#10B981]" />
+            <Route className="h-3.5 w-3.5 text-[#60B45A]" />
             {order.distanceKm} {t.kmUnit}
           </span>
           <span className="inline-flex items-center gap-1">
@@ -263,7 +263,7 @@ export function ActiveOrderCard({
           id="btn-new-order"
           type="button"
           onClick={onNewOrder}
-          className="h-12 w-full rounded-2xl bg-[#10B981] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] active:scale-[0.98]"
+          className="h-12 w-full rounded-2xl bg-[#60B45A] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(96,180,90,0.3)] transition hover:bg-[#367532] active:scale-[0.98]"
         >
           {t.orderNew}
         </button>
@@ -272,7 +272,7 @@ export function ActiveOrderCard({
           id="btn-cancel-order"
           type="button"
           onClick={onCancel}
-          className="h-11 w-full rounded-2xl border border-gray-200 bg-white text-[14px] font-bold text-[#111827] transition hover:bg-gray-50 active:scale-[0.98]"
+          className="h-11 w-full rounded-2xl border border-[#E2E8E2] bg-white text-[14px] font-bold text-[#0F1B24] transition hover:bg-[#F6F9F6] active:scale-[0.98]"
         >
           {t.orderCancel}
         </button>

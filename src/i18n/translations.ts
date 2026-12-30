@@ -507,7 +507,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     supabaseOrderError: 'Тапсырыс жіберілмеді, байланысты тексеріңіз',
   },
   ru: {
-    appName: 'Сауран аудандык такси кызмети',
+    appName: 'Sauran Audan Taxi Qyzmeti',
     tagline: 'Сауранский район · Шорнак · Туркестан',
     menuOpen: 'Открыть меню',
     menuClose: 'Закрыть меню',

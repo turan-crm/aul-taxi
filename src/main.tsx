@@ -36,8 +36,8 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#111827]">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#ECFDF5] text-2xl">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#0F1B24]">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF8ED] text-2xl">
             🚕
           </div>
           <h1 className="text-lg font-extrabold">
@@ -49,7 +49,7 @@ class AppErrorBoundary extends Component<
           <button
             type="button"
             onClick={this.handleReload}
-            className="mt-5 rounded-2xl bg-[#10B981] px-6 py-3 text-sm font-bold text-white shadow-md active:scale-95"
+            className="mt-5 rounded-2xl bg-[#60B45A] px-6 py-3 text-sm font-bold text-white shadow-md active:scale-95"
           >
             Жаңарту / Обновить
           </button>

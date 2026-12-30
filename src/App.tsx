@@ -1024,8 +1024,8 @@ export function App() {
           role="status"
           className="animate-fade-in pointer-events-none fixed inset-x-0 top-20 z-[600] flex justify-center px-4"
         >
-          <div className="flex items-center gap-2 rounded-2xl bg-[#111827] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(17,24,39,0.28)]">
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+          <div className="flex items-center gap-2 rounded-2xl bg-[#0F1B24] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(15,27,36,0.28)]">
+            <span className="h-2 w-2 rounded-full bg-[#60B45A]" />
             <span>{toast}</span>
           </div>
         </div>
@@ -1046,18 +1046,18 @@ export function App() {
             className="flex w-full items-center justify-between gap-3 py-1 text-left"
           >
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-bold text-[#111827]">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
+              <div className="flex items-center gap-2 text-[13px] font-bold text-[#0F1B24]">
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60B45A]" />
                 <span className="truncate">{displayFromName}</span>
               </div>
               <div className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gray-500">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#111827]" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#0F1B24]" />
                 <span className="truncate">
                   {activeOrder ? activeOrder.toName : displayToName}
                 </span>
               </div>
             </div>
-            <span className="shrink-0 rounded-xl bg-[#10B981] px-3.5 py-2 text-[12px] font-extrabold text-white shadow-sm">
+            <span className="shrink-0 rounded-xl bg-[#60B45A] px-3.5 py-2 text-[12px] font-extrabold text-white shadow-sm">
               {activeOrder
                 ? formatPrice(activeOrder.price)
                 : Number(priceInputValue) > 0
@@ -1081,14 +1081,14 @@ export function App() {
         ) : pinMode === 'B' ? (
           <div className="space-y-3 pb-1">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#111827] text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F1B24] text-white">
                 <MapPin className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
                   {t.toLabel}
                 </div>
-                <div className="truncate text-[15px] font-bold text-[#111827]">
+                <div className="truncate text-[15px] font-bold text-[#0F1B24]">
                   {displayToName}
                 </div>
               </div>
@@ -1098,14 +1098,14 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setPinMode(null)}
-                className="h-12 flex-1 rounded-2xl border border-gray-200 bg-white text-[14px] font-bold text-[#111827] transition hover:bg-gray-50"
+                className="h-12 flex-1 rounded-2xl border border-[#E2E8E2] bg-white text-[14px] font-bold text-[#0F1B24] transition hover:bg-[#F6F9F6]"
               >
                 {t.cancelPinMode}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmPinMode}
-                className="flex h-12 flex-[2] items-center justify-center gap-1.5 rounded-2xl bg-[#10B981] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] transition hover:bg-[#059669]"
+                className="flex h-12 flex-[2] items-center justify-center gap-1.5 rounded-2xl bg-[#60B45A] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(96,180,90,0.3)] transition hover:bg-[#367532]"
               >
                 <Check className="h-5 w-5" />
                 <span>{t.confirmPin}</span>
@@ -1116,12 +1116,12 @@ export function App() {
           <div className="space-y-3 pb-1">
             {rideScope === 'district' && route && (
               <div className="flex justify-end">
-                <div className="flex items-center gap-2 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#059669]">
+                <div className="flex items-center gap-2 rounded-xl bg-[#EEF8ED] px-2.5 py-1 text-[11px] font-bold text-[#367532]">
                   <span className="inline-flex items-center gap-1">
                     <Route className="h-3 w-3" />
                     {route.distanceKm} {t.kmUnit}
                   </span>
-                  <span className="h-2.5 w-px bg-[#10B981]/30" />
+                  <span className="h-2.5 w-px bg-[#60B45A]/30" />
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {formatDuration(route.durationMin, lang)}
@@ -1130,7 +1130,7 @@ export function App() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-gray-100 p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F0F4F0] p-1">
               <button
                 id="btn-scope-district"
                 type="button"
@@ -1140,8 +1140,8 @@ export function App() {
                 }}
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'district'
-                    ? 'bg-white text-[#10B981] shadow-sm'
-                    : 'text-gray-500 hover:text-[#111827]'
+                    ? 'bg-white text-[#60B45A] shadow-sm'
+                    : 'text-gray-500 hover:text-[#0F1B24]'
                 }`}
               >
                 {t.scopeDistrict}
@@ -1155,8 +1155,8 @@ export function App() {
                 }}
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'village'
-                    ? 'bg-white text-[#10B981] shadow-sm'
-                    : 'text-gray-500 hover:text-[#111827]'
+                    ? 'bg-white text-[#60B45A] shadow-sm'
+                    : 'text-gray-500 hover:text-[#0F1B24]'
                 }`}
               >
                 {t.scopeVillage}
@@ -1165,8 +1165,8 @@ export function App() {
 
             {/* Точка А: встроенный список на сайте + GPS + ориентир снизу */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5]/45 px-3 py-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#10B981]">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#60B45A]/30 bg-[#EEF8ED]/45 px-3 py-2">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#60B45A]">
                   <span className="h-2 w-2 rounded-full bg-white" />
                 </span>
                 <button
@@ -1178,15 +1178,15 @@ export function App() {
                   className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
                 >
                   <div className="min-w-0 flex-1">
-                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#059669]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#367532]">
                       {t.fromLabel} · {t.selectSettlementLabel}
                     </div>
-                    <div className="truncate text-[15px] font-bold text-[#111827]">
+                    <div className="truncate text-[15px] font-bold text-[#0F1B24]">
                       {displayFromName}
                     </div>
                   </div>
                   <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[#059669] transition-transform ${
+                    className={`h-4 w-4 shrink-0 text-[#367532] transition-transform ${
                       openSettlementPicker === 'A' ? 'rotate-180' : ''
                     }`}
                   />
@@ -1198,7 +1198,7 @@ export function App() {
                   disabled={isLocating}
                   title={t.locateMe}
                   aria-label={t.locateMe}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#10B981] shadow-sm ring-1 ring-[#10B981]/20 transition hover:bg-[#ECFDF5] active:scale-95"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#60B45A] shadow-sm ring-1 ring-[#60B45A]/20 transition hover:bg-[#EEF8ED] active:scale-95"
                 >
                   <Navigation className="h-4 w-4" strokeWidth={2.2} />
                 </button>
@@ -1207,7 +1207,7 @@ export function App() {
               {openSettlementPicker === 'A' && (
                 <div
                   id="list-from-settlement"
-                  className="max-h-56 overflow-y-auto rounded-2xl border border-[#10B981]/25 bg-white p-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.12)]"
+                  className="max-h-56 overflow-y-auto rounded-2xl border border-[#60B45A]/25 bg-white p-1.5 shadow-[0_12px_32px_rgba(15,27,36,0.12)]"
                 >
                   <div className="grid grid-cols-1 gap-1">
                     {(rideScope === 'village'
@@ -1222,12 +1222,12 @@ export function App() {
                           onClick={() => handleSelectFromSettlement(s.id)}
                           className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
                             active
-                              ? 'bg-[#ECFDF5] text-[#059669]'
-                              : 'text-[#111827] hover:bg-gray-50 active:bg-gray-100'
+                              ? 'bg-[#EEF8ED] text-[#367532]'
+                              : 'text-[#0F1B24] hover:bg-[#F6F9F6] active:bg-[#F0F4F0]'
                           }`}
                         >
                           <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
-                          {active && <Check className="h-4 w-4 shrink-0 text-[#10B981]" />}
+                          {active && <Check className="h-4 w-4 shrink-0 text-[#60B45A]" />}
                         </button>
                       );
                     })}
@@ -1235,22 +1235,22 @@ export function App() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#10B981]" />
+              <div className="flex items-center gap-2 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#60B45A]" />
                 <input
                   id="input-landmark"
                   type="text"
                   value={fromLandmark}
                   onChange={(e) => setFromLandmark(e.target.value)}
                   placeholder={t.landmarkPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-gray-400 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
                 />
                 {fromLandmark && (
                   <button
                     type="button"
                     onClick={() => setFromLandmark('')}
                     aria-label={t.clear}
-                    className="text-gray-400 hover:text-[#111827]"
+                    className="text-gray-400 hover:text-[#0F1B24]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1267,7 +1267,7 @@ export function App() {
                     onClick={handleSwapPoints}
                     aria-label={t.swapPoints}
                     title={t.swapPoints}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#10B981]/25 bg-[#ECFDF5] px-3 py-1 text-[11px] font-bold text-[#059669] transition hover:bg-[#D1FAE5] active:scale-95"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#60B45A]/25 bg-[#EEF8ED] px-3 py-1 text-[11px] font-bold text-[#367532] transition hover:bg-[#DFF2DC] active:scale-95"
                   >
                     <ArrowUpDown className="h-3.5 w-3.5" />
                     <span>{t.swapPoints}</span>
@@ -1282,16 +1282,16 @@ export function App() {
                     onClick={() =>
                       setOpenSettlementPicker((prev) => (prev === 'B' ? null : 'B'))
                     }
-                    className="flex w-full items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 text-left transition focus:border-[#10B981] focus:bg-white"
+                    className="flex w-full items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 text-left transition focus:border-[#60B45A] focus:bg-white"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#111827]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0F1B24]">
                       <span className="h-2 w-2 rounded-[2px] bg-white" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                         {t.toLabel} · {t.selectSettlementLabel}
                       </div>
-                      <div className="truncate text-[15px] font-bold text-[#111827]">
+                      <div className="truncate text-[15px] font-bold text-[#0F1B24]">
                         {lang === 'kk' ? toSettlement.nameKk : toSettlement.nameRu}
                       </div>
                     </div>
@@ -1305,7 +1305,7 @@ export function App() {
                   {openSettlementPicker === 'B' && (
                     <div
                       id="list-to-settlement"
-                      className="max-h-56 overflow-y-auto rounded-2xl border border-gray-200 bg-white p-1.5 shadow-[0_12px_32px_rgba(17,24,39,0.12)]"
+                      className="max-h-56 overflow-y-auto rounded-2xl border border-[#E2E8E2] bg-white p-1.5 shadow-[0_12px_32px_rgba(15,27,36,0.12)]"
                     >
                       <div className="grid grid-cols-1 gap-1">
                         {SAURAN_SETTLEMENTS.map((s) => {
@@ -1317,13 +1317,13 @@ export function App() {
                               onClick={() => handleSelectToSettlement(s.id)}
                               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
                                 active
-                                  ? 'bg-[#ECFDF5] text-[#059669]'
-                                  : 'text-[#111827] hover:bg-gray-50 active:bg-gray-100'
+                                  ? 'bg-[#EEF8ED] text-[#367532]'
+                                  : 'text-[#0F1B24] hover:bg-[#F6F9F6] active:bg-[#F0F4F0]'
                               }`}
                             >
                               <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
                               {active && (
-                                <Check className="h-4 w-4 shrink-0 text-[#10B981]" />
+                                <Check className="h-4 w-4 shrink-0 text-[#60B45A]" />
                               )}
                             </button>
                           );
@@ -1332,7 +1332,7 @@ export function App() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-[#F9FAFB] px-3 py-2 focus-within:border-[#10B981] focus-within:bg-white">
+                  <div className="flex items-center gap-2 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
                     <input
                       id="input-to-landmark"
@@ -1340,14 +1340,14 @@ export function App() {
                       value={toLandmark}
                       onChange={(e) => setToLandmark(e.target.value)}
                       placeholder={t.toLandmarkPlaceholder}
-                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#111827] placeholder:text-gray-400 focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
                     />
                     {toLandmark && (
                       <button
                         type="button"
                         onClick={() => setToLandmark('')}
                         aria-label={t.clear}
-                        className="text-gray-400 hover:text-[#111827]"
+                        className="text-gray-400 hover:text-[#0F1B24]"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1356,8 +1356,8 @@ export function App() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2.5 focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#10B981]/15">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#111827]">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#60B45A]/15">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0F1B24]">
                   <span className="h-2 w-2 rounded-[2px] bg-white" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1370,7 +1370,7 @@ export function App() {
                     value={villageToText}
                     onChange={(e) => setVillageToText(e.target.value)}
                     placeholder={t.villageToPlaceholder}
-                    className="w-full bg-transparent text-[14px] font-semibold text-[#111827] placeholder:text-gray-400 focus:outline-none"
+                    className="w-full bg-transparent text-[14px] font-semibold text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
                   />
                 </div>
                 {villageToText && (
@@ -1378,7 +1378,7 @@ export function App() {
                     type="button"
                     onClick={() => setVillageToText('')}
                     aria-label={t.clear}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-gray-200/70 hover:text-[#111827]"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-[#E2E8E2]/70 hover:text-[#0F1B24]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1399,8 +1399,8 @@ export function App() {
             />
 
             {!isInstalledPwa && (
-              <div className="flex items-center justify-between gap-2.5 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5] px-3 py-2.5">
-                <div className="flex min-w-0 items-center gap-2 text-[12px] font-bold text-[#059669]">
+              <div className="flex items-center justify-between gap-2.5 rounded-[20px] border border-[#CBE6C7] bg-[#EEF8ED] px-3.5 py-2.5">
+                <div className="flex min-w-0 items-center gap-2 text-[12px] font-bold text-[#367532]">
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="leading-snug">{t.pwaGateBanner}</span>
                 </div>
@@ -1408,7 +1408,7 @@ export function App() {
                   id="btn-open-pwa-install"
                   type="button"
                   onClick={() => setInstallModalOpen(true)}
-                  className="shrink-0 rounded-xl bg-[#10B981] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-sm transition hover:bg-[#059669] active:scale-95"
+                  className="brand-btn shrink-0 rounded-full px-3.5 py-1.5 text-[11px] font-extrabold transition active:scale-95"
                 >
                   {t.pwaGateButton}
                 </button>
@@ -1420,13 +1420,11 @@ export function App() {
               type="button"
               onClick={handleOrderClick}
               disabled={isSubmittingOrder}
-              className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 text-[16px] font-extrabold text-white transition active:scale-[0.98] disabled:opacity-70 ${
-                isInstalledPwa
-                  ? 'bg-[#10B981] shadow-[0_10px_24px_rgba(16,185,129,0.34)] hover:bg-[#059669]'
-                  : 'bg-[#111827] shadow-[0_8px_20px_rgba(17,24,39,0.22)] hover:bg-[#1f2937]'
+              className={`flex h-14 w-full items-center justify-center gap-2 rounded-full px-5 text-[16px] font-extrabold tracking-[-0.01em] text-white transition active:scale-[0.98] disabled:opacity-70 ${
+                isInstalledPwa ? 'brand-btn' : 'ink-btn'
               }`}
             >
-              {!isInstalledPwa && <Lock className="h-4 w-4 shrink-0 text-[#10B981]" />}
+              {!isInstalledPwa && <Lock className="h-4 w-4 shrink-0 text-[#60B45A]" />}
               <span>{isInstalledPwa ? t.orderButton : t.pwaModalTitle}</span>
               {isInstalledPwa &&
                 (Number(priceInputValue) > 0 || recommendedPrice !== null) && (

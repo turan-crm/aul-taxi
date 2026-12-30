@@ -56,7 +56,7 @@ export function AuthModal({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[700] flex items-end justify-center bg-[#111827]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="animate-fade-in fixed inset-0 z-[700] flex items-end justify-center bg-[#0F1B24]/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
@@ -64,13 +64,13 @@ export function AuthModal({
         aria-modal="true"
         aria-labelledby="auth-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className="animate-sheet-up w-full max-w-md rounded-t-[28px] bg-white p-5 pb-safe shadow-[0_20px_60px_rgba(17,24,39,0.28)] sm:rounded-[28px] sm:p-6"
+        className="animate-sheet-up w-full max-w-md rounded-t-[28px] bg-white p-5 pb-safe shadow-[0_20px_60px_rgba(15,27,36,0.28)] sm:rounded-[28px] sm:p-6"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h2
               id="auth-modal-title"
-              className="text-[20px] font-extrabold tracking-tight text-[#111827]"
+              className="text-[20px] font-extrabold tracking-tight text-[#0F1B24]"
             >
               {t.authTitle}
             </h2>
@@ -82,7 +82,7 @@ export function AuthModal({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-500 transition hover:bg-gray-200 hover:text-[#111827]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F0F4F0] text-gray-500 transition hover:bg-[#E2E8E2] hover:text-[#0F1B24]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -92,11 +92,11 @@ export function AuthModal({
           <div>
             <label
               htmlFor="auth-name"
-              className="mb-1.5 block text-[12px] font-bold text-[#111827]"
+              className="mb-1.5 block text-[12px] font-bold text-[#0F1B24]"
             >
               {t.authNameLabel}
             </label>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-3 transition focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10B981]/12">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-3 transition focus-within:border-[#60B45A] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#60B45A]/12">
               <User className="h-4 w-4 shrink-0 text-gray-400" />
               <input
                 id="auth-name"
@@ -108,7 +108,7 @@ export function AuthModal({
                 }}
                 placeholder={t.authNamePlaceholder}
                 autoFocus
-                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[#111827] placeholder:font-normal placeholder:text-gray-400 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[#0F1B24] placeholder:font-normal placeholder:text-gray-400 focus:outline-none"
               />
             </div>
           </div>
@@ -116,11 +116,11 @@ export function AuthModal({
           <div>
             <label
               htmlFor="auth-phone"
-              className="mb-1.5 block text-[12px] font-bold text-[#111827]"
+              className="mb-1.5 block text-[12px] font-bold text-[#0F1B24]"
             >
               {t.authPhoneLabel}
             </label>
-            <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-3 transition focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10B981]/12">
+            <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-3 transition focus-within:border-[#60B45A] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#60B45A]/12">
               <Phone className="h-4 w-4 shrink-0 text-gray-400" />
               <input
                 id="auth-phone"
@@ -132,7 +132,7 @@ export function AuthModal({
                   if (error) setError(null);
                 }}
                 placeholder={t.authPhonePlaceholder}
-                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold tracking-wide text-[#111827] placeholder:font-normal placeholder:text-gray-400 focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold tracking-wide text-[#0F1B24] placeholder:font-normal placeholder:text-gray-400 focus:outline-none"
               />
             </div>
           </div>
@@ -146,7 +146,7 @@ export function AuthModal({
           <button
             id="btn-auth-submit"
             type="submit"
-            className="mt-1 h-12 w-full rounded-2xl bg-[#10B981] text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] active:scale-[0.98]"
+            className="mt-1 h-12 w-full rounded-2xl bg-[#60B45A] text-[15px] font-bold text-white shadow-[0_8px_20px_rgba(96,180,90,0.3)] transition hover:bg-[#367532] active:scale-[0.98]"
           >
             {mode === 'order' ? t.authSaveAndOrder : t.authSaveOnly}
           </button>

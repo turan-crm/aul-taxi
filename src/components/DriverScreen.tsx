@@ -552,36 +552,38 @@ export function DriverScreen({
   };
 
   return (
-    <div className="fixed inset-0 z-[750] flex flex-col bg-[#F9FAFB] text-[#111827]">
+    <div className="fixed inset-0 z-[750] flex flex-col bg-[#F6F9F6] text-[#0F1B24]">
       {/* Top Bar */}
-      <header className="border-b border-gray-200/80 bg-white pt-safe">
+      <header className="border-b border-[#E2E8E2]/80 bg-white pt-safe">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 pb-3 sm:px-4">
           <button
             type="button"
             onClick={onBackToPassenger}
             aria-label={t.driverBackToPassenger}
-            className="flex h-10 items-center gap-1.5 rounded-xl bg-gray-100 px-3 text-[13px] font-bold text-[#111827] transition hover:bg-gray-200 active:scale-95"
+            className="flex h-10 items-center gap-1.5 rounded-xl bg-[#F0F4F0] px-3 text-[13px] font-bold text-[#0F1B24] transition hover:bg-[#E2E8E2] active:scale-95"
           >
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">{t.driverBackToPassenger}</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#10B981] text-white">
-              <CarFront className="h-4 w-4" strokeWidth={2.3} />
-            </span>
-            <span className="text-[15px] font-extrabold tracking-tight">
+          <div className="flex min-w-0 items-center gap-2">
+            <img
+              src="/logo.png"
+              alt={t.appName}
+              className="h-9 w-9 shrink-0 rounded-full object-contain shadow-[0_2px_8px_rgba(15,27,36,0.14)]"
+            />
+            <span className="truncate text-[13px] font-extrabold tracking-[-0.015em] text-[#0F1B24] sm:text-[15px]">
               {t.appName}
             </span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center rounded-xl bg-gray-100 p-0.5">
+            <div className="flex items-center rounded-xl bg-[#F0F4F0] p-0.5">
               <button
                 type="button"
                 onClick={() => onLanguageChange('kk')}
                 className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                  lang === 'kk' ? 'bg-[#10B981] text-white' : 'text-gray-500'
+                  lang === 'kk' ? 'bg-[#60B45A] text-white' : 'text-gray-500'
                 }`}
               >
                 ҚАЗ
@@ -590,7 +592,7 @@ export function DriverScreen({
                 type="button"
                 onClick={() => onLanguageChange('ru')}
                 className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
-                  lang === 'ru' ? 'bg-[#10B981] text-white' : 'text-gray-500'
+                  lang === 'ru' ? 'bg-[#60B45A] text-white' : 'text-gray-500'
                 }`}
               >
                 РУС
@@ -602,7 +604,7 @@ export function DriverScreen({
                 onClick={handleLogout}
                 title={t.driverLogout}
                 aria-label={t.driverLogout}
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-600 transition hover:bg-rose-50 hover:text-rose-600"
+                className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-600 transition hover:bg-rose-50 hover:text-rose-600"
               >
                 <LogOut className="h-4 w-4" />
               </button>
@@ -614,22 +616,22 @@ export function DriverScreen({
       {/* Main scrollable area */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-y-auto p-4 pb-safe">
         {feedToast && (
-          <div className="animate-fade-in mb-3 flex items-center gap-2 rounded-2xl bg-[#111827] px-4 py-2.5 text-[13px] font-semibold text-white shadow-md">
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+          <div className="animate-fade-in mb-3 flex items-center gap-2 rounded-2xl bg-[#0F1B24] px-4 py-2.5 text-[13px] font-semibold text-white shadow-md">
+            <span className="h-2 w-2 rounded-full bg-[#60B45A]" />
             <span>{feedToast}</span>
           </div>
         )}
 
         {!isSupabaseConfigured && (
-          <div className="mb-4 rounded-2xl border border-[#10B981]/30 bg-[#ECFDF5] p-3.5 text-[12px] font-medium text-[#059669]">
+          <div className="mb-4 rounded-2xl border border-[#60B45A]/30 bg-[#EEF8ED] p-3.5 text-[12px] font-medium text-[#367532]">
             {t.driverSupabaseNotice}
           </div>
         )}
 
         {!driver ? (
           /* ---------------- LOGIN / TEXT-ONLY REGISTER ---------------- */
-          <div className="mx-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-[0_12px_36px_rgba(17,24,39,0.08)] ring-1 ring-black/5">
-            <div className="mb-4 grid grid-cols-2 rounded-2xl bg-gray-100 p-1">
+          <div className="mx-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-[0_12px_36px_rgba(15,27,36,0.08)] ring-1 ring-black/5">
+            <div className="mb-4 grid grid-cols-2 rounded-2xl bg-[#F0F4F0] p-1">
               <button
                 id="tab-driver-login"
                 type="button"
@@ -639,7 +641,7 @@ export function DriverScreen({
                 }}
                 className={`rounded-xl py-2 text-[13px] font-bold transition ${
                   authTab === 'login'
-                    ? 'bg-white text-[#111827] shadow-sm'
+                    ? 'bg-white text-[#0F1B24] shadow-sm'
                     : 'text-gray-500'
                 }`}
               >
@@ -654,7 +656,7 @@ export function DriverScreen({
                 }}
                 className={`rounded-xl py-2 text-[13px] font-bold transition ${
                   authTab === 'register'
-                    ? 'bg-white text-[#111827] shadow-sm'
+                    ? 'bg-white text-[#0F1B24] shadow-sm'
                     : 'text-gray-500'
                 }`}
               >
@@ -664,11 +666,11 @@ export function DriverScreen({
 
             {authTab === 'login' ? (
               <form onSubmit={handleLoginSubmit} className="space-y-3">
-                <h1 className="text-[19px] font-extrabold text-[#111827]">
+                <h1 className="text-[19px] font-extrabold text-[#0F1B24]">
                   {t.driverLoginTitle}
                 </h1>
 
-                <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-3 focus-within:border-[#10B981] focus-within:bg-white">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-3 focus-within:border-[#60B45A] focus-within:bg-white">
                   <Phone className="h-4 w-4 shrink-0 text-gray-400" />
                   <input
                     id="driver-login-phone"
@@ -680,7 +682,7 @@ export function DriverScreen({
                   />
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-3 focus-within:border-[#10B981] focus-within:bg-white">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-3 focus-within:border-[#60B45A] focus-within:bg-white">
                   <Lock className="h-4 w-4 shrink-0 text-gray-400" />
                   <input
                     id="driver-login-password"
@@ -702,7 +704,7 @@ export function DriverScreen({
                   id="btn-driver-login-submit"
                   type="submit"
                   disabled={authBusy}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] disabled:opacity-60"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(96,180,90,0.3)] transition hover:bg-[#367532] disabled:opacity-60"
                 >
                   {authBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{t.driverLoginBtn}</span>
@@ -710,11 +712,11 @@ export function DriverScreen({
               </form>
             ) : (
               <form onSubmit={handleRegisterSubmit} className="space-y-3">
-                <h1 className="text-[19px] font-extrabold text-[#111827]">
+                <h1 className="text-[19px] font-extrabold text-[#0F1B24]">
                   {t.driverRegisterTitle}
                 </h1>
 
-                <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 focus-within:border-[#10B981] focus-within:bg-white">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white">
                   <User className="h-4 w-4 shrink-0 text-gray-400" />
                   <input
                     type="text"
@@ -725,7 +727,7 @@ export function DriverScreen({
                   />
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 focus-within:border-[#10B981] focus-within:bg-white">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white">
                   <Phone className="h-4 w-4 shrink-0 text-gray-400" />
                   <input
                     type="tel"
@@ -742,7 +744,7 @@ export function DriverScreen({
                   value={regCarModel}
                   onChange={(e) => setRegCarModel(e.target.value)}
                   placeholder={t.driverCarModelPlaceholder}
-                  className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#10B981] focus:bg-white focus:outline-none"
+                  className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
                 />
 
                 <div className="grid grid-cols-2 gap-2.5">
@@ -751,18 +753,18 @@ export function DriverScreen({
                     value={regCarColor}
                     onChange={(e) => setRegCarColor(e.target.value)}
                     placeholder={t.driverCarColorPlaceholder}
-                    className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#10B981] focus:bg-white focus:outline-none"
+                    className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
                   />
                   <input
                     type="text"
                     value={regCarNumber}
                     onChange={(e) => setRegCarNumber(e.target.value.toUpperCase())}
                     placeholder={t.driverPlatePlaceholder}
-                    className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold uppercase placeholder:normal-case focus:border-[#10B981] focus:bg-white focus:outline-none"
+                    className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold uppercase placeholder:normal-case focus:border-[#60B45A] focus:bg-white focus:outline-none"
                   />
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 focus-within:border-[#10B981] focus-within:bg-white">
+                <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white">
                   <Lock className="h-4 w-4 shrink-0 text-gray-400" />
                   <input
                     type="password"
@@ -783,7 +785,7 @@ export function DriverScreen({
                   id="btn-driver-register-submit"
                   type="submit"
                   disabled={authBusy}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(16,185,129,0.3)] transition hover:bg-[#059669] disabled:opacity-60"
+                  className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[15px] font-bold text-white shadow-[0_6px_18px_rgba(96,180,90,0.3)] transition hover:bg-[#367532] disabled:opacity-60"
                 >
                   {authBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                   <span>{t.driverRegisterBtn}</span>
@@ -793,13 +795,13 @@ export function DriverScreen({
           </div>
         ) : driver.approvalStatus === 'rejected' && !isDriverApproved ? (
           /* ---------------- REJECTED APPLICATION + RESUBMIT ---------------- */
-          <div className="mx-auto mt-3 w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_12px_36px_rgba(17,24,39,0.08)] ring-1 ring-black/5">
+          <div className="mx-auto mt-3 w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_12px_36px_rgba(15,27,36,0.08)] ring-1 ring-black/5">
             {!isResubmitting ? (
               <div className="text-center">
                 <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
                   <AlertCircle className="h-8 w-8" />
                 </span>
-                <h1 className="mt-4 text-[20px] font-extrabold text-[#111827]">
+                <h1 className="mt-4 text-[20px] font-extrabold text-[#0F1B24]">
                   {t.driverRejectedTitle}
                 </h1>
                 {driver.rejectionReason && (
@@ -813,11 +815,11 @@ export function DriverScreen({
                   </div>
                 )}
 
-                <div className="mt-4 rounded-2xl bg-[#F9FAFB] p-3.5 text-left text-[13px]">
-                  <div className="font-bold text-[#111827]">{driver.name}</div>
+                <div className="mt-4 rounded-2xl bg-[#F6F9F6] p-3.5 text-left text-[13px]">
+                  <div className="font-bold text-[#0F1B24]">{driver.name}</div>
                   <div className="text-gray-500">{driver.phone}</div>
-                  <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[12px] font-bold text-[#111827] ring-1 ring-gray-200">
-                    <CarFront className="h-3.5 w-3.5 text-[#10B981]" />
+                  <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-[12px] font-bold text-[#0F1B24] ring-1 ring-gray-200">
+                    <CarFront className="h-3.5 w-3.5 text-[#60B45A]" />
                     <span>
                       {driver.carModel}
                       {driver.carColor ? ` · ${driver.carColor}` : ''} · {driver.carNumber}
@@ -829,7 +831,7 @@ export function DriverScreen({
                   <button
                     type="button"
                     onClick={() => setIsResubmitting(true)}
-                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[14px] font-bold text-white transition hover:bg-[#059669]"
+                    className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[14px] font-bold text-white transition hover:bg-[#367532]"
                   >
                     <Send className="h-4 w-4" />
                     <span>{t.driverResubmitBtn}</span>
@@ -837,7 +839,7 @@ export function DriverScreen({
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="h-12 rounded-2xl border border-gray-200 bg-white px-4 text-[14px] font-bold text-[#111827] hover:bg-gray-50"
+                    className="h-12 rounded-2xl border border-[#E2E8E2] bg-white px-4 text-[14px] font-bold text-[#0F1B24] hover:bg-[#F6F9F6]"
                   >
                     {t.driverLogout}
                   </button>
@@ -845,7 +847,7 @@ export function DriverScreen({
               </div>
             ) : (
               <form onSubmit={handleResubmitSubmit} className="space-y-3">
-                <h2 className="text-[18px] font-extrabold text-[#111827]">
+                <h2 className="text-[18px] font-extrabold text-[#0F1B24]">
                   {t.driverResubmitTitle}
                 </h2>
                 <input
@@ -853,14 +855,14 @@ export function DriverScreen({
                   value={resubmitName}
                   onChange={(e) => setResubmitName(e.target.value)}
                   placeholder={t.driverFullNamePlaceholder}
-                  className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#10B981] focus:bg-white focus:outline-none"
+                  className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
                 />
                 <input
                   type="text"
                   value={resubmitCarModel}
                   onChange={(e) => setResubmitCarModel(e.target.value)}
                   placeholder={t.driverCarModelPlaceholder}
-                  className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#10B981] focus:bg-white focus:outline-none"
+                  className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
                 />
                 <div className="grid grid-cols-2 gap-2.5">
                   <input
@@ -868,14 +870,14 @@ export function DriverScreen({
                     value={resubmitCarColor}
                     onChange={(e) => setResubmitCarColor(e.target.value)}
                     placeholder={t.driverCarColorPlaceholder}
-                    className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#10B981] focus:bg-white focus:outline-none"
+                    className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
                   />
                   <input
                     type="text"
                     value={resubmitCarNumber}
                     onChange={(e) => setResubmitCarNumber(e.target.value.toUpperCase())}
                     placeholder={t.driverPlatePlaceholder}
-                    className="w-full rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 text-[14px] font-semibold uppercase placeholder:normal-case focus:border-[#10B981] focus:bg-white focus:outline-none"
+                    className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold uppercase placeholder:normal-case focus:border-[#60B45A] focus:bg-white focus:outline-none"
                   />
                 </div>
                 {resubmitError && (
@@ -887,14 +889,14 @@ export function DriverScreen({
                   <button
                     type="button"
                     onClick={() => setIsResubmitting(false)}
-                    className="h-12 flex-1 rounded-2xl border border-gray-200 bg-white text-[14px] font-bold text-[#111827]"
+                    className="h-12 flex-1 rounded-2xl border border-[#E2E8E2] bg-white text-[14px] font-bold text-[#0F1B24]"
                   >
                     {t.cancelPinMode}
                   </button>
                   <button
                     type="submit"
                     disabled={resubmitBusy}
-                    className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[14px] font-bold text-white hover:bg-[#059669] disabled:opacity-60"
+                    className="flex h-12 flex-[2] items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[14px] font-bold text-white hover:bg-[#367532] disabled:opacity-60"
                   >
                     {resubmitBusy && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{t.driverResubmitBtn}</span>
@@ -905,21 +907,21 @@ export function DriverScreen({
           </div>
         ) : !isDriverApproved ? (
           /* ---------------- PENDING REVIEW VIEW ---------------- */
-          <div className="mx-auto mt-4 w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-[0_12px_36px_rgba(17,24,39,0.08)] ring-1 ring-black/5">
-            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ECFDF5] text-[#059669]">
+          <div className="mx-auto mt-4 w-full max-w-md rounded-3xl bg-white p-6 text-center shadow-[0_12px_36px_rgba(15,27,36,0.08)] ring-1 ring-black/5">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#EEF8ED] text-[#367532]">
               <Clock className="h-8 w-8" />
             </span>
-            <h1 className="mt-4 text-[20px] font-extrabold text-[#111827]">
+            <h1 className="mt-4 text-[20px] font-extrabold text-[#0F1B24]">
               {t.driverPendingReviewTitle}
             </h1>
             <p className="mt-2 text-[13px] font-medium leading-relaxed text-gray-500">
               {t.driverPendingReviewDesc}
             </p>
 
-            <div className="mt-5 rounded-2xl bg-[#F9FAFB] p-3.5 text-left text-[13px]">
-              <div className="font-bold text-[#111827]">{driver.name}</div>
+            <div className="mt-5 rounded-2xl bg-[#F6F9F6] p-3.5 text-left text-[13px]">
+              <div className="font-bold text-[#0F1B24]">{driver.name}</div>
               <div className="text-gray-500">{driver.phone}</div>
-              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-[#ECFDF5] px-2.5 py-1 text-[12px] font-bold text-[#059669]">
+              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF8ED] px-2.5 py-1 text-[12px] font-bold text-[#367532]">
                 <CarFront className="h-3.5 w-3.5" />
                 <span>
                   {driver.carModel}
@@ -933,7 +935,7 @@ export function DriverScreen({
                 type="button"
                 onClick={handleRefreshApproval}
                 disabled={isCheckingStatus}
-                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[14px] font-bold text-white transition hover:bg-[#059669] disabled:opacity-60"
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[14px] font-bold text-white transition hover:bg-[#367532] disabled:opacity-60"
               >
                 <RefreshCw className={`h-4 w-4 ${isCheckingStatus ? 'animate-spin' : ''}`} />
                 <span>{t.driverCheckStatus}</span>
@@ -941,7 +943,7 @@ export function DriverScreen({
               <button
                 type="button"
                 onClick={handleLogout}
-                className="h-12 rounded-2xl border border-gray-200 bg-white px-4 text-[14px] font-bold text-[#111827] hover:bg-gray-50"
+                className="h-12 rounded-2xl border border-[#E2E8E2] bg-white px-4 text-[14px] font-bold text-[#0F1B24] hover:bg-[#F6F9F6]"
               >
                 {t.driverLogout}
               </button>
@@ -950,19 +952,19 @@ export function DriverScreen({
         ) : (
           /* ---------------- APPROVED DRIVER DASHBOARD (NO ADS) ---------------- */
           <div className="space-y-4">
-            <div className="rounded-3xl bg-white p-4 shadow-[0_6px_24px_rgba(17,24,39,0.06)] ring-1 ring-black/5">
+            <div className="rounded-3xl bg-white p-4 shadow-[0_6px_24px_rgba(15,27,36,0.06)] ring-1 ring-black/5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <div className="truncate text-[16px] font-extrabold text-[#111827]">
+                  <div className="truncate text-[16px] font-extrabold text-[#0F1B24]">
                     {driver.name}
                   </div>
                   <div className="truncate text-[12px] font-semibold text-gray-500">
                     {driver.carModel}
                     {driver.carColor ? ` · ${driver.carColor}` : ''} ·{' '}
-                    <span className="text-[#111827]">{driver.carNumber}</span>
+                    <span className="text-[#0F1B24]">{driver.carNumber}</span>
                   </div>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-bold text-[#059669]">
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#EEF8ED] px-2.5 py-1 text-[11px] font-bold text-[#367532]">
                   <Volume2 className="h-3.5 w-3.5" />
                   LIVE
                 </span>
@@ -975,8 +977,8 @@ export function DriverScreen({
                 disabled={isTogglingOnline}
                 className={`flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl text-[16px] font-extrabold transition active:scale-[0.98] ${
                   driver.isOnline
-                    ? 'bg-[#10B981] text-white shadow-[0_10px_24px_rgba(16,185,129,0.34)] hover:bg-[#059669]'
-                    : 'bg-gray-100 text-[#111827] hover:bg-gray-200'
+                    ? 'brand-btn hover:bg-[#367532]'
+                    : 'bg-[#F0F4F0] text-[#0F1B24] hover:bg-[#E2E8E2]'
                 }`}
               >
                 <Power className="h-5 w-5" strokeWidth={2.5} />
@@ -985,17 +987,17 @@ export function DriverScreen({
             </div>
 
             {activeOrder ? (
-              <div className="space-y-3 rounded-3xl bg-white p-4 shadow-[0_10px_30px_rgba(17,24,39,0.08)] ring-1 ring-[#10B981]/25">
+              <div className="space-y-3 rounded-3xl bg-white p-4 shadow-[0_10px_30px_rgba(15,27,36,0.08)] ring-1 ring-[#60B45A]/25">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[12px] font-bold text-[#059669]">
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF8ED] px-2.5 py-1 text-[12px] font-bold text-[#367532]">
                     <span
                       className={`h-2 w-2 rounded-full ${
-                        gpsActive ? 'animate-pulse bg-[#10B981]' : 'bg-gray-400'
+                        gpsActive ? 'animate-pulse bg-[#60B45A]' : 'bg-gray-400'
                       }`}
                     />
                     {gpsActive ? t.driverGpsSending : `${t.orderNumber} #${activeOrder.id.slice(-4).toUpperCase()}`}
                   </span>
-                  <span className="text-[18px] font-extrabold text-[#059669]">
+                  <span className="text-[18px] font-extrabold text-[#367532]">
                     {formatPrice(activeOrder.price)}
                   </span>
                 </div>
@@ -1006,40 +1008,40 @@ export function DriverScreen({
                   </p>
                 )}
 
-                <div className="flex items-center justify-between rounded-2xl bg-[#F9FAFB] px-3.5 py-2.5">
+                <div className="flex items-center justify-between rounded-2xl bg-[#F6F9F6] px-3.5 py-2.5">
                   <div>
-                    <div className="text-[14px] font-bold text-[#111827]">
+                    <div className="text-[14px] font-bold text-[#0F1B24]">
                       {activeOrder.passengerName}
                     </div>
                     <div className="text-[12px] font-medium text-gray-500">
                       {activeOrder.passengerPhone}
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[12px] font-bold text-[#111827] ring-1 ring-gray-200">
-                    <Users className="h-3.5 w-3.5 text-[#10B981]" />
+                  <span className="inline-flex items-center gap-1 rounded-xl bg-white px-2.5 py-1 text-[12px] font-bold text-[#0F1B24] ring-1 ring-gray-200">
+                    <Users className="h-3.5 w-3.5 text-[#60B45A]" />
                     {formatRideFormat(activeOrder.rideFormat, lang)}
                   </span>
                 </div>
 
-                <div className="space-y-2 rounded-2xl border border-gray-100 p-3">
+                <div className="space-y-2 rounded-2xl border border-[#EAEFEA] p-3">
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-[#10B981]" />
+                    <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-[#60B45A]" />
                     <div className="min-w-0">
-                      <div className="text-[14px] font-bold text-[#111827]">
+                      <div className="text-[14px] font-bold text-[#0F1B24]">
                         {activeOrder.fromName}
                       </div>
                       {activeOrder.fromLandmark && (
                         <div className="flex items-center gap-1 text-[12px] text-gray-500">
-                          <MapPin className="h-3 w-3 text-[#10B981]" />
+                          <MapPin className="h-3 w-3 text-[#60B45A]" />
                           <span>{activeOrder.fromLandmark}</span>
                         </div>
                       )}
                     </div>
                   </div>
-                  <div className="ml-1.5 h-3 border-l-2 border-dashed border-gray-200" />
+                  <div className="ml-1.5 h-3 border-l-2 border-dashed border-[#E2E8E2]" />
                   <div className="flex items-start gap-2.5">
-                    <span className="mt-1 h-3 w-3 shrink-0 rounded-[3px] bg-[#111827]" />
-                    <div className="text-[14px] font-bold text-[#111827]">
+                    <span className="mt-1 h-3 w-3 shrink-0 rounded-[3px] bg-[#0F1B24]" />
+                    <div className="text-[14px] font-bold text-[#0F1B24]">
                       {activeOrder.toName}
                     </div>
                   </div>
@@ -1059,12 +1061,12 @@ export function DriverScreen({
                   id="btn-driver-open-chat"
                   type="button"
                   onClick={handleOpenChat}
-                  className="relative flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#ECFDF5] text-[14px] font-extrabold text-[#059669] ring-1 ring-[#10B981]/25 transition hover:bg-[#D1FAE5] active:scale-[0.98]"
+                  className="relative flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#EEF8ED] text-[14px] font-extrabold text-[#367532] ring-1 ring-[#60B45A]/25 transition hover:bg-[#DFF2DC] active:scale-[0.98]"
                 >
                   <MessageSquareText className="h-4.5 w-4.5" />
                   <span>{t.chatBtn}</span>
                   {unreadChatCount > 0 && (
-                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#10B981] px-1.5 text-[11px] font-extrabold text-white">
+                    <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#60B45A] px-1.5 text-[11px] font-extrabold text-white">
                       {unreadChatCount}
                     </span>
                   )}
@@ -1074,16 +1076,16 @@ export function DriverScreen({
                 <div className="grid grid-cols-2 gap-2">
                   <a
                     href={buildTelLink(activeOrder.passengerPhone)}
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#F3F4F6] text-[13px] font-bold text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669]"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#F3F6F3] text-[13px] font-bold text-[#0F1B24] transition hover:bg-[#EEF8ED] hover:text-[#367532]"
                   >
-                    <Phone className="h-4 w-4 text-[#10B981]" />
+                    <Phone className="h-4 w-4 text-[#60B45A]" />
                     <span>{t.callBtn}</span>
                   </a>
                   <a
                     href={buildWhatsAppLink(activeOrder.passengerPhone)}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#ECFDF5] text-[13px] font-bold text-[#059669] transition hover:bg-[#D1FAE5]"
+                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-[#EEF8ED] text-[13px] font-bold text-[#367532] transition hover:bg-[#DFF2DC]"
                   >
                     <MessageCircle className="h-4 w-4" />
                     <span>{t.whatsappBtn}</span>
@@ -1095,7 +1097,7 @@ export function DriverScreen({
                   type="button"
                   onClick={handleAdvanceStatus}
                   disabled={updatingStatus}
-                  className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[16px] font-extrabold text-white shadow-[0_8px_22px_rgba(16,185,129,0.34)] transition hover:bg-[#059669] active:scale-[0.98] disabled:opacity-60"
+                  className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[16px] font-extrabold text-white shadow-[0_8px_22px_rgba(96,180,90,0.34)] transition hover:bg-[#367532] active:scale-[0.98] disabled:opacity-60"
                 >
                   {updatingStatus ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
@@ -1118,11 +1120,11 @@ export function DriverScreen({
             ) : (
               <div className="space-y-3">
                 <div className="flex items-center justify-between px-1">
-                  <h2 className="text-[14px] font-extrabold text-[#111827]">
+                  <h2 className="text-[14px] font-extrabold text-[#0F1B24]">
                     {t.driverFeedTitle}
                   </h2>
                   {driver.isOnline && (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#059669]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#367532]">
                       <Radio className="h-3.5 w-3.5 animate-pulse" />
                       {searchingOrders.length}
                     </span>
@@ -1138,7 +1140,7 @@ export function DriverScreen({
                   </div>
                 ) : searchingOrders.length === 0 ? (
                   <div className="rounded-3xl bg-white p-8 text-center shadow-sm ring-1 ring-black/5">
-                    <CheckCircle2 className="mx-auto h-9 w-9 text-[#10B981]/50" />
+                    <CheckCircle2 className="mx-auto h-9 w-9 text-[#60B45A]/50" />
                     <p className="mt-3 text-[13px] font-semibold text-gray-500">
                       {t.driverFeedEmpty}
                     </p>
@@ -1147,21 +1149,21 @@ export function DriverScreen({
                   searchingOrders.map((order) => (
                     <div
                       key={order.id}
-                      className="space-y-3 rounded-3xl bg-white p-4 shadow-[0_6px_22px_rgba(17,24,39,0.07)] ring-1 ring-black/5"
+                      className="space-y-3 rounded-3xl bg-white p-4 shadow-[0_6px_22px_rgba(15,27,36,0.07)] ring-1 ring-black/5"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#ECFDF5] px-2.5 py-1 text-[12px] font-bold text-[#059669]">
+                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#EEF8ED] px-2.5 py-1 text-[12px] font-bold text-[#367532]">
                           <Users className="h-3.5 w-3.5" />
                           {formatRideFormat(order.rideFormat, lang)}
                         </span>
-                        <span className="text-[20px] font-extrabold text-[#111827]">
+                        <span className="text-[20px] font-extrabold text-[#0F1B24]">
                           {formatPrice(order.price)}
                         </span>
                       </div>
 
-                      <div className="space-y-1.5 text-[14px] font-bold text-[#111827]">
+                      <div className="space-y-1.5 text-[14px] font-bold text-[#0F1B24]">
                         <div className="flex items-start gap-2">
-                          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#10B981]" />
+                          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#60B45A]" />
                           <div className="min-w-0">
                             <div>{order.fromName}</div>
                             {order.fromLandmark && (
@@ -1172,7 +1174,7 @@ export function DriverScreen({
                           </div>
                         </div>
                         <div className="flex items-start gap-2">
-                          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#111827]" />
+                          <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#0F1B24]" />
                           <div>{order.toName}</div>
                         </div>
                       </div>
@@ -1181,7 +1183,7 @@ export function DriverScreen({
                         type="button"
                         onClick={() => handleAcceptOrder(order)}
                         disabled={acceptingId === order.id}
-                        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#10B981] text-[15px] font-extrabold text-white shadow-[0_6px_16px_rgba(16,185,129,0.28)] transition hover:bg-[#059669] active:scale-[0.98] disabled:opacity-60"
+                        className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[#60B45A] text-[15px] font-extrabold text-white shadow-[0_6px_16px_rgba(96,180,90,0.28)] transition hover:bg-[#367532] active:scale-[0.98] disabled:opacity-60"
                       >
                         {acceptingId === order.id && (
                           <Loader2 className="h-4 w-4 animate-spin" />

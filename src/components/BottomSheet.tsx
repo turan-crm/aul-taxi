@@ -14,8 +14,8 @@ interface BottomSheetProps {
 }
 
 /**
- * Выдвижная нижняя карточка в стиле Яндекс Go с 3 состояниями:
- * - collapsed: компактная полоска (~88px), чтобы свободно смотреть и двигать карту
+ * Выдвижная нижняя карточка с 3 состояниями:
+ * - collapsed: компактная полоска (~104px), чтобы свободно смотреть и двигать карту
  * - default: стандартная карточка заказа
  * - expanded: развёрнутая шторка для поиска адреса
  */
@@ -88,12 +88,12 @@ export function BottomSheet({
     <section
       ref={sheetRef}
       aria-label="Booking sheet"
-      className="animate-sheet-up fixed inset-x-0 bottom-0 z-[480] mx-auto w-full max-w-xl rounded-t-[28px] bg-white shadow-[0_-10px_40px_rgba(17,24,39,0.14)] ring-1 ring-black/5 transition-[max-height] duration-300"
+      className="sheet-shell animate-sheet-up fixed inset-x-0 bottom-0 z-[480] mx-auto w-full max-w-xl rounded-t-[32px] transition-[max-height] duration-300"
       style={{
         maxHeight: isCollapsed ? '104px' : isExpanded ? '84vh' : '72vh',
       }}
     >
-      {/* Drag handle (large touch target for mobile) */}
+      {/* Subtle brand top accent bar */}
       <div
         id="btn-sheet-handle"
         onTouchStart={handleTouchStart}
@@ -108,12 +108,12 @@ export function BottomSheet({
           }
         }}
         aria-label={isCollapsed ? expandLabel : collapseLabel}
-        className="flex cursor-pointer flex-col items-center justify-center pb-1 pt-2.5 select-none"
+        className="flex cursor-pointer flex-col items-center justify-center pb-1.5 pt-2.5 select-none"
       >
-        <span className="h-1.5 w-11 rounded-full bg-gray-300 transition hover:bg-[#10B981]" />
-        <span className="mt-0.5 text-gray-400">
+        <span className="h-1.5 w-12 rounded-full bg-[#D3DDD2] transition hover:bg-[#60B45A]" />
+        <span className="mt-0.5 text-[#8A969F]">
           {isCollapsed ? (
-            <ChevronUp className="h-4 w-4 text-[#10B981]" />
+            <ChevronUp className="h-4 w-4 text-[#60B45A]" />
           ) : (
             <ChevronDown className="h-4 w-4" />
           )}

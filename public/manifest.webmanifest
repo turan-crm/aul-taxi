@@ -1,13 +1,13 @@
 {
-  "name": "Сауран аудандық такси қызметі",
-  "short_name": "Сауран Такси",
-  "description": "Сауран ауданы бойынша және ауыл арасындағы жылдам такси қызметі.",
+  "name": "Sauran Audan Taxi Qyzmeti",
+  "short_name": "Sauran Taxi",
+  "description": "Sauran Audan Taxi Qyzmeti — Сауран ауданы бойынша және ауыл арасындағы жылдам такси.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#10B981",
+  "theme_color": "#60B45A",
   "lang": "kk",
   "icons": [
     {
@@ -23,9 +23,9 @@
       "purpose": "any maskable"
     },
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/logo.png",
+      "sizes": "256x256",
+      "type": "image/png"
     }
   ]
 }

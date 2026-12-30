@@ -26,7 +26,7 @@ interface MapViewProps {
 
 function createMarkerIcon(label: 'A' | 'B') {
   const isA = label === 'A';
-  const color = isA ? '#10B981' : '#111827';
+  const color = isA ? '#60B45A' : '#0F1B24';
   const inner = isA
     ? `<circle cx="14" cy="14" r="5" fill="#FFFFFF"/>`
     : `<rect x="9.5" y="9.5" width="9" height="9" rx="2" fill="#FFFFFF"/>`;
@@ -38,7 +38,7 @@ function createMarkerIcon(label: 'A' | 'B') {
         <div style="
           width:28px;height:28px;border-radius:9999px;
           background:${color};
-          box-shadow:0 4px 12px rgba(17,24,39,0.28);
+          box-shadow:0 4px 12px rgba(15,27,36,0.28);
           border:2.5px solid #FFFFFF;
           display:flex;align-items:center;justify-content:center;
         ">
@@ -60,20 +60,20 @@ function createCarMarkerIcon(headingDeg: number) {
       <div style="position:relative;width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
         <div style="
           position:absolute;inset:2px;border-radius:9999px;
-          background:rgba(16,185,129,0.18);
-          box-shadow:0 0 0 2px rgba(16,185,129,0.35);
+          background:rgba(96,180,90,0.18);
+          box-shadow:0 0 0 2px rgba(96,180,90,0.35);
         "></div>
         <div style="
           position:relative;width:34px;height:34px;
           transform:rotate(${headingDeg}deg);
           transition:transform 450ms ease-out;
           display:flex;align-items:center;justify-content:center;
-          filter:drop-shadow(0 4px 8px rgba(17,24,39,0.32));
+          filter:drop-shadow(0 4px 8px rgba(15,27,36,0.32));
         ">
           <svg width="28" height="36" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="2" width="22" height="32" rx="8" fill="#10B981" stroke="#FFFFFF" stroke-width="2.5"/>
-            <rect x="6" y="7" width="16" height="8" rx="3" fill="#ECFDF5"/>
-            <rect x="6.5" y="22" width="15" height="6" rx="2.5" fill="#059669"/>
+            <rect x="3" y="2" width="22" height="32" rx="8" fill="#60B45A" stroke="#FFFFFF" stroke-width="2.5"/>
+            <rect x="6" y="7" width="16" height="8" rx="3" fill="#EEF8ED"/>
+            <rect x="6.5" y="22" width="15" height="6" rx="2.5" fill="#367532"/>
             <rect x="7" y="15" width="14" height="6.5" rx="2" fill="#FFFFFF" fill-opacity="0.92"/>
           </svg>
         </div>
@@ -312,7 +312,7 @@ export function MapView({
       }).addTo(map);
 
       routeLineRef.current = L.polyline(route.coordinates, {
-        color: driverRoute ? '#9CA3AF' : '#10B981',
+        color: driverRoute ? '#9CA3AF' : '#60B45A',
         weight: driverRoute ? 4 : 5.5,
         opacity: driverRoute ? 0.65 : 1,
         lineJoin: 'round',
@@ -423,7 +423,7 @@ export function MapView({
       }).addTo(map);
 
       driverLineRef.current = L.polyline(driverRoute.coordinates, {
-        color: '#059669',
+        color: '#367532',
         weight: 5.5,
         opacity: 1,
         lineJoin: 'round',
@@ -463,8 +463,8 @@ export function MapView({
               <div
                 className={`mb-2 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold shadow-md ring-1 backdrop-blur-md transition-all ${
                   isPinA
-                    ? 'bg-white/95 text-[#111827] ring-[#10B981]/25'
-                    : 'bg-[#111827]/92 text-white ring-black/10'
+                    ? 'bg-white/95 text-[#0F1B24] ring-[#60B45A]/25'
+                    : 'bg-[#0F1B24]/92 text-white ring-black/10'
                 } ${isDragging ? 'scale-95 opacity-80' : 'scale-100 opacity-100'}`}
               >
                 {isPinA ? t.dragHintA : t.dragHintB}
@@ -477,8 +477,8 @@ export function MapView({
               }`}
             >
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white shadow-[0_8px_20px_rgba(17,24,39,0.28)] ${
-                  isPinA ? 'bg-[#10B981]' : 'bg-[#111827]'
+                className={`flex h-10 w-10 items-center justify-center rounded-full border-[3px] border-white shadow-[0_8px_20px_rgba(15,27,36,0.28)] ${
+                  isPinA ? 'bg-[#60B45A]' : 'bg-[#0F1B24]'
                 }`}
               >
                 {isPinA ? (
@@ -489,13 +489,13 @@ export function MapView({
               </div>
               <div
                 className={`-mt-0.5 h-4 w-[3px] rounded-b-full shadow-sm ${
-                  isPinA ? 'bg-[#059669]' : 'bg-[#111827]'
+                  isPinA ? 'bg-[#367532]' : 'bg-[#0F1B24]'
                 }`}
               />
             </div>
 
             <div
-              className={`mt-0.5 h-2 rounded-full bg-[#111827]/25 transition-all duration-150 ${
+              className={`mt-0.5 h-2 rounded-full bg-[#0F1B24]/25 transition-all duration-150 ${
                 isDragging ? 'w-3 opacity-50' : 'w-4 opacity-80'
               }`}
             />
@@ -509,27 +509,27 @@ export function MapView({
           className="pointer-events-none fixed inset-x-0 z-[430] flex justify-center pt-safe"
           style={{ top: '56px' }}
         >
-          <div className="flex items-center gap-2.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[12px] font-semibold text-[#111827] shadow-[0_6px_18px_rgba(17,24,39,0.14)] ring-1 ring-black/5 backdrop-blur-md">
+          <div className="flex items-center gap-2.5 rounded-full bg-white/95 px-3.5 py-1.5 text-[12px] font-semibold text-[#0F1B24] shadow-[0_6px_18px_rgba(15,27,36,0.14)] ring-1 ring-black/5 backdrop-blur-md">
             {isRouting && !isLiveDriverPill ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#10B981]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#60B45A]" />
                 <span>{t.routeCalculating}</span>
               </>
             ) : badgeRoute ? (
               <>
                 {isLiveDriverPill && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#ECFDF5] px-2 py-0.5 text-[10px] font-bold text-[#059669]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF8ED] px-2 py-0.5 text-[10px] font-bold text-[#367532]">
                     <Radio className="h-3 w-3 animate-pulse" />
                     {t.driverLiveGps}
                   </span>
                 )}
-                <span className="inline-flex items-center gap-1 text-[#059669]">
+                <span className="inline-flex items-center gap-1 text-[#367532]">
                   <Route className="h-3.5 w-3.5" />
                   {badgeRoute.distanceKm} {t.kmUnit}
                 </span>
                 <span className="h-3 w-px bg-gray-200" />
-                <span className="inline-flex items-center gap-1 text-[#111827]">
-                  <Clock className="h-3.5 w-3.5 text-[#6B7280]" />
+                <span className="inline-flex items-center gap-1 text-[#0F1B24]">
+                  <Clock className="h-3.5 w-3.5 text-[#5B6770]" />
                   ~{formatDuration(badgeRoute.durationMin, lang)}
                 </span>
               </>
@@ -543,21 +543,21 @@ export function MapView({
         className="fixed right-3 z-[440] flex flex-col gap-2 transition-[bottom] duration-200 sm:right-4"
         style={{ bottom: `${bottomOffsetPx + 14}px` }}
       >
-        <div className="hidden overflow-hidden rounded-2xl bg-white/95 shadow-[0_6px_20px_rgba(17,24,39,0.14)] ring-1 ring-black/5 backdrop-blur-md sm:flex sm:flex-col">
+        <div className="hidden overflow-hidden rounded-2xl bg-white/95 shadow-[0_6px_20px_rgba(15,27,36,0.14)] ring-1 ring-black/5 backdrop-blur-md sm:flex sm:flex-col">
           <button
             type="button"
             onClick={handleZoomIn}
             aria-label="Zoom in"
-            className="flex h-10 w-10 items-center justify-center text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669] active:scale-95"
+            className="flex h-10 w-10 items-center justify-center text-[#0F1B24] transition hover:bg-[#EEF8ED] hover:text-[#367532] active:scale-95"
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} />
           </button>
-          <div className="h-px bg-gray-100" />
+          <div className="h-px bg-[#F0F4F0]" />
           <button
             type="button"
             onClick={handleZoomOut}
             aria-label="Zoom out"
-            className="flex h-10 w-10 items-center justify-center text-[#111827] transition hover:bg-[#ECFDF5] hover:text-[#059669] active:scale-95"
+            className="flex h-10 w-10 items-center justify-center text-[#0F1B24] transition hover:bg-[#EEF8ED] hover:text-[#367532] active:scale-95"
           >
             <Minus className="h-4 w-4" strokeWidth={2.4} />
           </button>
@@ -570,12 +570,12 @@ export function MapView({
           disabled={isLocating}
           title={t.locateMe}
           aria-label={t.locateMe}
-          className="flex h-12 items-center gap-2 rounded-2xl bg-white/95 px-3.5 text-[12px] font-bold text-[#111827] shadow-[0_6px_20px_rgba(17,24,39,0.16)] ring-1 ring-black/5 backdrop-blur-md transition hover:bg-[#ECFDF5] hover:text-[#059669] active:scale-95 disabled:opacity-70"
+          className="flex h-12 items-center gap-2 rounded-2xl bg-white/95 px-3.5 text-[12px] font-bold text-[#0F1B24] shadow-[0_6px_20px_rgba(15,27,36,0.16)] ring-1 ring-black/5 backdrop-blur-md transition hover:bg-[#EEF8ED] hover:text-[#367532] active:scale-95 disabled:opacity-70"
         >
           {isLocating ? (
-            <Loader2 className="h-5 w-5 animate-spin text-[#10B981]" />
+            <Loader2 className="h-5 w-5 animate-spin text-[#60B45A]" />
           ) : (
-            <LocateFixed className="h-5 w-5 text-[#10B981]" strokeWidth={2.3} />
+            <LocateFixed className="h-5 w-5 text-[#60B45A]" strokeWidth={2.3} />
           )}
           <span className="hidden sm:inline">{t.locateMe}</span>
         </button>
