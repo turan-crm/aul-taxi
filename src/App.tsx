@@ -88,6 +88,7 @@ import {
   playChatMessageSound,
   playStatusSound,
   speakTripGreeting,
+  unlockAudioPlayback,
 } from './utils/sound';
 import {
   isPwaStandalone,
@@ -237,6 +238,19 @@ export function App() {
     document.documentElement.lang = lang;
     saveLanguage(lang);
   }, [lang]);
+
+  // Unlock HTMLAudio & WebAudio on first user gesture for mobile browsers
+  useEffect(() => {
+    const unlock = () => {
+      unlockAudioPlayback();
+    };
+    window.addEventListener('pointerdown', unlock, { passive: true, once: true });
+    window.addEventListener('keydown', unlock, { passive: true, once: true });
+    return () => {
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+    };
+  }, []);
 
   // ---------- Initial Supabase Sync: settings, ranked places, active order ----------
   useEffect(() => {

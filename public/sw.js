@@ -1,10 +1,14 @@
-const CACHE_NAME = 'aul-taxi-shell-v3';
+const CACHE_NAME = 'aul-taxi-shell-v4';
 const STATIC_SHELL = [
   '/manifest.webmanifest',
   '/favicon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/apple-touch-icon.png',
+  '/audio/welcome-kk.mp3',
+  '/audio/welcome-ru.mp3',
+  '/audio/thanks-kk.mp3',
+  '/audio/thanks-ru.mp3',
 ];
 
 self.addEventListener('install', (event) => {

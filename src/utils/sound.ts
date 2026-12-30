@@ -1,4 +1,17 @@
 let audioCtx: AudioContext | null = null;
+let greetingAudioEl: HTMLAudioElement | null = null;
+let audioUnlocked = false;
+
+const GREETING_AUDIO_FILES = {
+  start: {
+    kk: '/audio/welcome-kk.mp3',
+    ru: '/audio/welcome-ru.mp3',
+  },
+  end: {
+    kk: '/audio/thanks-kk.mp3',
+    ru: '/audio/thanks-ru.mp3',
+  },
+} as const;
 
 function ensureAudioContext(): AudioContext | null {
   try {
@@ -14,9 +27,57 @@ function ensureAudioContext(): AudioContext | null {
   }
 }
 
+function getGreetingAudioElement(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!greetingAudioEl) {
+    greetingAudioEl = new Audio();
+    greetingAudioEl.preload = 'auto';
+  }
+  return greetingAudioEl;
+}
+
 /**
- * Play a louder, cleaner tone through a DynamicsCompressorNode so smartphone
- * speakers stay loud and clear without clipping.
+ * Разблокирует воспроизведение аудио на мобильных браузерах (iOS Safari / Android Chrome)
+ * при первом касании/нажатии пользователя.
+ */
+export function unlockAudioPlayback(): void {
+  const ctx = ensureAudioContext();
+  if (ctx && ctx.state === 'suspended') {
+    void ctx.resume();
+  }
+
+  if (audioUnlocked) return;
+  const el = getGreetingAudioElement();
+  if (!el) return;
+
+  try {
+    audioUnlocked = true;
+    // Play a tiny silent Data URI WAV to unlock the HTMLAudioElement for future async WebSocket playback
+    el.muted = true;
+    el.src =
+      'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    const promise = el.play();
+    if (promise && typeof promise.then === 'function') {
+      void promise
+        .then(() => {
+          el.pause();
+          el.currentTime = 0;
+          el.muted = false;
+        })
+        .catch(() => {
+          el.muted = false;
+          audioUnlocked = false;
+        });
+    } else {
+      el.muted = false;
+    }
+  } catch {
+    audioUnlocked = false;
+  }
+}
+
+/**
+ * Воспроизведение громкого, чистого сигнала через DynamicsCompressorNode.
  */
 function playTone(
   ctx: AudioContext,
@@ -58,7 +119,6 @@ export function playNewOrderSound(): void {
   const ctx = ensureAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime;
-  // Two-phrase loud chime (like a taxi dispatch alert)
   playTone(ctx, 880, now, 0.16, 0.9, 'triangle');
   playTone(ctx, 1318.5, now + 0.14, 0.22, 0.95, 'triangle');
   playTone(ctx, 1760, now + 0.34, 0.28, 0.95, 'sine');
@@ -87,27 +147,10 @@ export function playStatusSound(): void {
 }
 
 /**
- * Приятное голосовое приветствие при начале и завершении поездки
- * на казахском или русском языке (в зависимости от выбранного языка).
+ * Запасной синтез речи, если MP3-файл заблокирован или недоступен.
  */
-export function speakTripGreeting(type: 'start' | 'end', lang: 'kk' | 'ru'): void {
-  // First play a clear pleasant chime to draw attention
-  const ctx = ensureAudioContext();
-  if (ctx) {
-    const now = ctx.currentTime;
-    if (type === 'start') {
-      playTone(ctx, 523.25, now, 0.15, 0.7, 'sine');
-      playTone(ctx, 659.25, now + 0.14, 0.18, 0.75, 'sine');
-      playTone(ctx, 783.99, now + 0.28, 0.26, 0.8, 'sine');
-    } else {
-      playTone(ctx, 783.99, now, 0.15, 0.7, 'sine');
-      playTone(ctx, 659.25, now + 0.14, 0.18, 0.75, 'sine');
-      playTone(ctx, 523.25, now + 0.28, 0.28, 0.8, 'sine');
-    }
-  }
-
+function fallbackSpeechSynthesis(type: 'start' | 'end', lang: 'kk' | 'ru'): void {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
   const text =
     type === 'start'
       ? lang === 'kk'
@@ -116,42 +159,52 @@ export function speakTripGreeting(type: 'start' | 'end', lang: 'kk' | 'ru'): voi
       : lang === 'kk'
         ? 'Сауран таксиді пайдаланғаныңызға рақмет!'
         : 'Спасибо, что используете Сауран такси!';
-
   try {
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.volume = 1.0;
-    utterance.rate = 0.95;
-    utterance.pitch = 1.08;
     utterance.lang = lang === 'kk' ? 'kk-KZ' : 'ru-RU';
-
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length > 0) {
-      const targetPrefix = lang === 'kk' ? 'kk' : 'ru';
-      const preferred =
-        voices.find(
-          (v) =>
-            v.lang.toLowerCase().startsWith(targetPrefix) &&
-            /female|mila|irina|elena|anna|aigul|diana|google/i.test(v.name)
-        ) ||
-        voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix)) ||
-        (lang === 'kk'
-          ? voices.find((v) => v.lang.toLowerCase().startsWith('ru'))
-          : undefined);
-      if (preferred) {
-        utterance.voice = preferred;
-      }
-    }
-
-    // Small delay so the chime finishes before the voice starts
-    window.setTimeout(() => {
-      try {
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        // Ignore speech synthesis errors on restricted mobile browsers
-      }
-    }, 350);
+    window.speechSynthesis.speak(utterance);
   } catch {
-    // Ignore speech synthesis errors
+    // Ignore
+  }
+}
+
+/**
+ * Воспроизводит профессиональную аудиозапись:
+ * - start: «Сауран таксиге қош келдіңіз!» / «Добро пожаловать в Сауран такси!»
+ * - end:   «Сауран таксиді пайдаланғаныңызға рақмет!» / «Спасибо, что используете Сауран такси!»
+ */
+export function speakTripGreeting(type: 'start' | 'end', lang: 'kk' | 'ru'): void {
+  const src = GREETING_AUDIO_FILES[type][lang];
+  const el = getGreetingAudioElement();
+
+  if (!el) {
+    fallbackSpeechSynthesis(type, lang);
+    return;
+  }
+
+  try {
+    el.pause();
+    el.muted = false;
+    el.volume = 1.0;
+    el.src = src;
+    el.currentTime = 0;
+
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Retry with a fresh Audio instance, else fallback to Web Speech
+        try {
+          const fresh = new Audio(src);
+          fresh.volume = 1.0;
+          fresh.play().catch(() => fallbackSpeechSynthesis(type, lang));
+        } catch {
+          fallbackSpeechSynthesis(type, lang);
+        }
+      });
+    }
+  } catch {
+    fallbackSpeechSynthesis(type, lang);
   }
 }
