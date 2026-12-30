@@ -7,8 +7,8 @@ import type { AppSettings, Coordinates, PlaceArea, RideFormat, RideScope } from 
 export const MAP_CONFIG = {
   /** Центр по умолчанию: село Шорнак, Сауранский район, Туркестанская область */
   DEFAULT_CENTER: {
-    lat: 43.47,
-    lng: 68.095,
+    lat: 43.40139,
+    lng: 68.02493,
   } satisfies Coordinates,
   DEFAULT_ZOOM: 15,
   MIN_ZOOM: 9,
@@ -18,7 +18,7 @@ export const MAP_CONFIG = {
   /** Границы для определения населённого пункта по координатам */
   AREAS: {
     shornak: {
-      center: { lat: 43.47, lng: 68.095 },
+      center: { lat: 43.40139, lng: 68.02493 },
       radiusKm: 6,
     },
     turkestan: {
