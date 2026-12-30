@@ -6,7 +6,6 @@ import {
   Clock,
   Globe,
   History,
-  MapPin,
   Pencil,
   RotateCw,
   User,
@@ -20,7 +19,6 @@ interface SideDrawerProps {
   lang: Language;
   profile: UserProfile | null;
   history: TripOrder[];
-  savedPlacesCount: number;
   isDriverLoggedIn: boolean;
   onClose: () => void;
   onLanguageChange: (lang: Language) => void;
@@ -34,7 +32,6 @@ export function SideDrawer({
   lang,
   profile,
   history,
-  savedPlacesCount,
   isDriverLoggedIn,
   onClose,
   onLanguageChange,
@@ -201,14 +198,6 @@ export function SideDrawer({
                 </div>
                 <ChevronRight className="h-4 w-4 text-gray-400" />
               </button>
-
-              {/* Saved places counter info */}
-              <div className="flex items-center gap-2.5 rounded-2xl bg-[#ECFDF5]/60 px-3.5 py-2.5 text-[12px] font-medium text-[#059669]">
-                <MapPin className="h-4 w-4 shrink-0" />
-                <span>
-                  {t.savedPlacesCount}: <strong>{savedPlacesCount}</strong>
-                </span>
-              </div>
             </div>
 
             {/* Bottom action: Become a Driver (NO Admin button!) */}

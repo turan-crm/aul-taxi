@@ -56,7 +56,6 @@ import {
   loadAdminSession,
   loadDriverProfile,
   loadLanguage,
-  loadPlaces,
   loadSettings,
   loadTripHistory,
   loadUserProfile,
@@ -77,7 +76,6 @@ import type {
   Language,
   LiveGpsPayload,
   OrderMessage,
-  Place,
   PlaceArea,
   RideFormat,
   RideScope,
@@ -96,7 +94,6 @@ export function App() {
   const t = TRANSLATIONS[lang];
 
   const [settings, setSettings] = useState<AppSettings>(() => loadSettings());
-  const [places, setPlaces] = useState<Place[]>(() => loadPlaces());
   const [ads, setAds] = useState<AdBannerItem[]>([]);
   const [profile, setProfile] = useState<UserProfile | null>(() =>
     loadUserProfile()
@@ -249,7 +246,6 @@ export function App() {
 
     fetchPlacesFromDb().then((remotePlaces) => {
       if (cancelled || !remotePlaces || remotePlaces.length === 0) return;
-      setPlaces(remotePlaces);
       saveSyncedPlaces(remotePlaces);
     });
 
@@ -1438,7 +1434,6 @@ export function App() {
         lang={lang}
         profile={profile}
         history={history}
-        savedPlacesCount={places.length}
         isDriverLoggedIn={Boolean(driverProfile)}
         onClose={() => setMenuOpen(false)}
         onLanguageChange={setLang}
@@ -1518,7 +1513,6 @@ export function App() {
           }}
           onPlacesUpdated={(next) => {
             const ranked = sortPlacesByRank(next);
-            setPlaces(ranked);
             saveSyncedPlaces(ranked);
           }}
           onAdsUpdated={() => {
