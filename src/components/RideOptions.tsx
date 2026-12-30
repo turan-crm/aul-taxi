@@ -1,4 +1,5 @@
-import { RotateCcw, Users, Car } from 'lucide-react';
+import { Car, Minus, Plus, RotateCcw, Users } from 'lucide-react';
+import { PRICING_CONFIG } from '../config/pricing';
 import { formatPrice, TRANSLATIONS } from '../i18n/translations';
 import type { Language, RideFormat } from '../types/taxi';
 
@@ -15,6 +16,7 @@ interface RideOptionsProps {
 }
 
 const SEAT_OPTIONS: (1 | 2 | 3 | 4)[] = [1, 2, 3, 4];
+const PRICE_STEP = 50;
 
 export function RideOptions({
   lang,
@@ -28,6 +30,18 @@ export function RideOptions({
   onResetPrice,
 }: RideOptionsProps) {
   const t = TRANSLATIONS[lang];
+
+  const numericCurrent = Number(priceInput);
+  const hasValidPrice = Number.isFinite(numericCurrent) && numericCurrent > 0;
+
+  const handleStepPrice = (delta: number) => {
+    const base = hasValidPrice ? numericCurrent : 500;
+    const next = Math.max(
+      PRICING_CONFIG.minPrice,
+      Math.min(PRICING_CONFIG.maxPrice, base + delta)
+    );
+    onPriceChange(String(next));
+  };
 
   return (
     <div className="space-y-3">
@@ -88,68 +102,83 @@ export function RideOptions({
         </div>
       )}
 
-      {/* Editable Price field + Recommended / Custom badge (NO payment selector!) */}
-      <div className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3.5 py-2.5 transition focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10B981]/12">
-        <div className="flex items-baseline gap-1">
-          <input
-            id="input-price"
-            type="number"
-            inputMode="numeric"
-            min={100}
-            max={100000}
-            step={50}
-            value={priceInput}
-            placeholder={recommendedPrice === null ? '1000' : undefined}
-            onChange={(e) => {
-              const cleaned = e.target.value.replace(/[^\d]/g, '').slice(0, 6);
-              onPriceChange(cleaned);
-            }}
-            aria-label={t.priceLabel}
-            className="w-[86px] bg-transparent text-[22px] font-extrabold tracking-tight text-[#111827] placeholder:text-gray-300 focus:outline-none"
-          />
-          <span className="text-[19px] font-bold text-[#10B981]">₸</span>
+      {/* Editable Price field with -50 / +50 stepper buttons (NO payment selector!) */}
+      <div className="rounded-2xl border border-gray-200 bg-[#F9FAFB] px-3 py-2.5 transition focus-within:border-[#10B981] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#10B981]/12">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          {recommendedPrice === null ? (
+            <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+              {t.enterOwnPriceLabel}
+            </span>
+          ) : (
+            <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
+              {isPriceCustom ? t.customPriceNote : t.recommendedPriceLabel}
+            </span>
+          )}
+
+          {recommendedPrice !== null && isPriceCustom ? (
+            <button
+              type="button"
+              onClick={onResetPrice}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669] transition hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" />
+              <span>
+                {t.resetPrice} ({formatPrice(recommendedPrice)})
+              </span>
+            </button>
+          ) : (
+            <span className="text-[11px] font-medium text-gray-500">
+              {recommendedPrice !== null
+                ? formatPrice(recommendedPrice)
+                : t.enterOwnPriceHint}
+            </span>
+          )}
         </div>
 
-        <div className="h-8 w-px bg-gray-200" />
+        <div className="flex items-center justify-between gap-2">
+          <button
+            id="btn-price-minus"
+            type="button"
+            onClick={() => handleStepPrice(-PRICE_STEP)}
+            disabled={hasValidPrice && numericCurrent <= PRICING_CONFIG.minPrice}
+            aria-label="-50 ₸"
+            className="flex h-11 w-14 shrink-0 items-center justify-center gap-0.5 rounded-xl border border-gray-200 bg-white text-[13px] font-extrabold text-[#111827] shadow-sm transition hover:bg-gray-100 active:scale-95 disabled:opacity-40"
+          >
+            <Minus className="h-3.5 w-3.5" />
+            <span>50</span>
+          </button>
 
-        <div className="min-w-0 flex-1">
-          {recommendedPrice === null ? (
-            <>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
-                  {t.enterOwnPriceLabel}
-                </span>
-              </div>
-              <div className="mt-0.5 text-[11px] font-medium text-gray-500">
-                {t.enterOwnPriceHint}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-flex items-center rounded-lg bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
-                  {isPriceCustom ? t.customPriceNote : t.recommendedPriceLabel}
-                </span>
-              </div>
+          <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
+            <input
+              id="input-price"
+              type="number"
+              inputMode="numeric"
+              min={100}
+              max={100000}
+              step={50}
+              value={priceInput}
+              placeholder={recommendedPrice === null ? '500' : undefined}
+              onChange={(e) => {
+                const cleaned = e.target.value.replace(/[^\d]/g, '').slice(0, 6);
+                onPriceChange(cleaned);
+              }}
+              aria-label={t.priceLabel}
+              className="w-[92px] bg-transparent text-center text-[24px] font-extrabold tracking-tight text-[#111827] placeholder:text-gray-300 focus:outline-none"
+            />
+            <span className="text-[20px] font-bold text-[#10B981]">₸</span>
+          </div>
 
-              {isPriceCustom ? (
-                <button
-                  type="button"
-                  onClick={onResetPrice}
-                  className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669] transition hover:underline"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  <span>
-                    {t.resetPrice} ({formatPrice(recommendedPrice)})
-                  </span>
-                </button>
-              ) : (
-                <div className="mt-0.5 text-[11px] font-medium text-gray-500">
-                  {formatPrice(recommendedPrice)}
-                </div>
-              )}
-            </>
-          )}
+          <button
+            id="btn-price-plus"
+            type="button"
+            onClick={() => handleStepPrice(PRICE_STEP)}
+            disabled={hasValidPrice && numericCurrent >= PRICING_CONFIG.maxPrice}
+            aria-label="+50 ₸"
+            className="flex h-11 w-14 shrink-0 items-center justify-center gap-0.5 rounded-xl border border-[#10B981]/30 bg-[#ECFDF5] text-[13px] font-extrabold text-[#059669] shadow-sm transition hover:bg-[#D1FAE5] active:scale-95 disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            <span>50</span>
+          </button>
         </div>
       </div>
     </div>
