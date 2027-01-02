@@ -1,4 +1,5 @@
 import {
+  Bell,
   CarFront,
   CheckCircle2,
   Clock,
@@ -26,6 +27,8 @@ interface ActiveOrderCardProps {
   driverRoute?: RouteInfo | null;
   hasLiveGps?: boolean;
   unreadChatCount?: number;
+  pushPermission?: NotificationPermission | 'unsupported';
+  onEnablePush?: () => void;
   onOpenChat: () => void;
   onCancel: () => void;
   onNewOrder: () => void;
@@ -37,6 +40,8 @@ export function ActiveOrderCard({
   driverRoute = null,
   hasLiveGps = false,
   unreadChatCount = 0,
+  pushPermission = 'unsupported',
+  onEnablePush,
   onOpenChat,
   onCancel,
   onNewOrder,
@@ -104,6 +109,30 @@ export function ActiveOrderCard({
           </p>
         </div>
       </div>
+
+      {/* Background Push Notification prompt while waiting */}
+      {!isFinished && pushPermission === 'default' && onEnablePush && (
+        <button
+          id="btn-enable-order-push"
+          type="button"
+          onClick={onEnablePush}
+          className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[#C9E3C6] bg-white px-3.5 py-2.5 text-left shadow-sm transition hover:bg-[#EEF7ED] active:scale-[0.99]"
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF7ED] text-[#60B45A]">
+              <Bell className="h-4 w-4" strokeWidth={2.2} />
+            </span>
+            <span className="text-[12px] font-bold leading-snug text-[#141414]">
+              {lang === 'kk'
+                ? 'Қолданбаны жапсаңыз да көлік келгенін есту үшін қосыңыз'
+                : 'Включите уведомления, чтобы узнать о подаче машины в фоне'}
+            </span>
+          </div>
+          <span className="shrink-0 rounded-xl bg-[#60B45A] px-2.5 py-1.5 text-[11px] font-extrabold text-white">
+            {lang === 'kk' ? 'Қосу' : 'Вкл'}
+          </span>
+        </button>
+      )}
 
       {/* Live GPS distance & ETA bar */}
       {hasLiveGps && driverRoute && !isFinished && (

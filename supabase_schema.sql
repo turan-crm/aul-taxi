@@ -1107,3 +1107,88 @@ end $$;
 --     update public.drivers set approval_status = 'approved', is_approved = true, rejection_reason = null
 --     where car_number = '123 ABC 13';
 -- ============================================================================
+
+-- ==================== WEB PUSH SUBSCRIPTIONS ====================
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  role text not null check (role in ('passenger', 'driver')),
+  passenger_phone text,
+  driver_id uuid references public.drivers(id) on delete cascade,
+  lang text not null default 'kk' check (lang in ('kk', 'ru')),
+  user_agent text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_push_subs_passenger_phone
+  on public.push_subscriptions (passenger_phone)
+  where role = 'passenger' and passenger_phone is not null;
+
+create index if not exists idx_push_subs_driver_id
+  on public.push_subscriptions (driver_id)
+  where role = 'driver' and driver_id is not null;
+
+alter table public.push_subscriptions enable row level security;
+
+create or replace function public.upsert_push_subscription(
+  p_endpoint text,
+  p_p256dh text,
+  p_auth text,
+  p_role text,
+  p_passenger_phone text default null,
+  p_driver_id uuid default null,
+  p_lang text default 'kk',
+  p_user_agent text default null
+)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_clean_phone text := nullif(regexp_replace(coalesce(p_passenger_phone, ''), '\D', '', 'g'), '');
+  v_lang text := case when p_lang = 'ru' then 'ru' else 'kk' end;
+  v_role text := case when p_role = 'driver' then 'driver' else 'passenger' end;
+begin
+  if coalesce(trim(p_endpoint), '') = '' or coalesce(trim(p_p256dh), '') = '' or coalesce(trim(p_auth), '') = '' then
+    raise exception 'Invalid push subscription payload';
+  end if;
+
+  insert into public.push_subscriptions (
+    endpoint, p256dh, auth, role, passenger_phone, driver_id, lang, user_agent, updated_at
+  )
+  values (
+    trim(p_endpoint), trim(p_p256dh), trim(p_auth), v_role,
+    case when v_role = 'passenger' then v_clean_phone else null end,
+    case when v_role = 'driver' then p_driver_id else null end,
+    v_lang, left(coalesce(p_user_agent, ''), 240), now()
+  )
+  on conflict (endpoint) do update set
+    p256dh = excluded.p256dh,
+    auth = excluded.auth,
+    role = excluded.role,
+    passenger_phone = excluded.passenger_phone,
+    driver_id = excluded.driver_id,
+    lang = excluded.lang,
+    user_agent = excluded.user_agent,
+    updated_at = now();
+end;
+$$;
+
+grant execute on function public.upsert_push_subscription(text, text, text, text, text, uuid, text, text) to anon, authenticated;
+
+create or replace function public.delete_push_subscription(p_endpoint text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  delete from public.push_subscriptions where endpoint = trim(p_endpoint);
+end;
+$$;
+
+grant execute on function public.delete_push_subscription(text) to anon, authenticated;

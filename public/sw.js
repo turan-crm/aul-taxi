@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aul-taxi-shell-v6';
+const CACHE_NAME = 'aul-taxi-shell-v7';
 const STATIC_SHELL = [
   '/manifest.webmanifest',
   '/logo.png',
@@ -97,5 +97,81 @@ self.addEventListener('fetch', (event) => {
         return res;
       });
     })
+  );
+});
+
+// ==================== WEB PUSH NOTIFICATIONS ====================
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'Sauran Audan Taxi Qyzmeti',
+    body: 'Обновление по заказу',
+    tag: 'sauran-taxi-update',
+    requireInteraction: false,
+    vibrate: [220, 100, 220],
+    event: 'order_status',
+    status: '',
+    orderId: '',
+    url: '/',
+  };
+
+  try {
+    if (event.data) {
+      const parsed = event.data.json();
+      data = { ...data, ...parsed };
+    }
+  } catch {
+    try {
+      const text = event.data?.text();
+      if (text) data.body = text;
+    } catch {
+      // keep defaults
+    }
+  }
+
+  const options = {
+    body: data.body,
+    icon: '/pwa-192x192.png',
+    badge: '/pwa-192x192.png',
+    tag: data.tag,
+    renotify: true,
+    requireInteraction: Boolean(data.requireInteraction),
+    vibrate: Array.isArray(data.vibrate) ? data.vibrate : [220, 100, 220],
+    silent: false,
+    data: {
+      url: data.url || '/',
+      event: data.event,
+      status: data.status,
+      orderId: data.orderId,
+    },
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const payload = event.notification.data || {};
+  const targetUrl = payload.url || '/';
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: 'window', includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if ('focus' in client) {
+            client.postMessage({
+              type: 'PUSH_OPENED',
+              event: payload.event,
+              status: payload.status,
+              orderId: payload.orderId,
+            });
+            return client.focus();
+          }
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(targetUrl);
+        }
+        return undefined;
+      })
   );
 });

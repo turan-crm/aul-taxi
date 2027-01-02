@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Bell,
   CarFront,
   CheckCircle2,
   Clock,
@@ -60,6 +61,10 @@ import type {
 } from '../types/taxi';
 import { buildTelLink, buildWhatsAppLink } from '../utils/links';
 import { formatKzPhone, isValidKzPhone } from '../utils/phone';
+import {
+  enablePushNotifications,
+  getNotificationPermission,
+} from '../services/pushService';
 import { playChatMessageSound, playNewOrderSound } from '../utils/sound';
 import { DriverRouteMap } from './DriverRouteMap';
 import { OrderChatSheet } from './OrderChatSheet';
@@ -119,6 +124,7 @@ export function DriverScreen({
   // Realtime chat state
   const [chatOpen, setChatOpen] = useState(false);
   const [confirmLogoutOpen, setConfirmLogoutOpen] = useState(false);
+  const [pushPerm, setPushPerm] = useState<NotificationPermission | 'unsupported'>(() => getNotificationPermission());
   const [chatMessages, setChatMessages] = useState<OrderMessage[]>([]);
   const chatOpenRef = useRef(chatOpen);
   useEffect(() => {
@@ -1038,6 +1044,50 @@ export function DriverScreen({
         ) : (
           /* ---------------- APPROVED DRIVER DASHBOARD (NO ADS) ---------------- */
           <div className="space-y-4">
+            {pushPerm === 'default' && (
+              <button
+                id="btn-driver-enable-push"
+                type="button"
+                onClick={async () => {
+                  const res = await enablePushNotifications({
+                    role: 'driver',
+                    lang,
+                    driverId: driver.id,
+                  });
+                  setPushPerm(getNotificationPermission());
+                  if (res === 'granted') {
+                    showNotice(
+                      lang === 'kk'
+                        ? 'Фондық хабарландырулар қосылды!'
+                        : 'Фоновые уведомления о заказах включены!'
+                    );
+                  }
+                }}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#C9E3C6] bg-[#EEF7ED] px-4 py-3 text-left transition hover:bg-[#E2F2E0] active:scale-[0.99]"
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#60B45A] shadow-sm">
+                    <Bell className="h-4 w-4" strokeWidth={2.3} />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-extrabold text-[#141414]">
+                      {lang === 'kk'
+                        ? 'Фондық хабарландыруды қосу'
+                        : 'Включить уведомления о заказах'}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#52525B]">
+                      {lang === 'kk'
+                        ? 'Қолданба жабық кезде де тапсырысты естисіз'
+                        : 'Вы услышите новый заказ даже при свёрнутом экране'}
+                    </div>
+                  </div>
+                </div>
+                <span className="shrink-0 rounded-xl bg-[#60B45A] px-3 py-1.5 text-[11px] font-extrabold text-white">
+                  {lang === 'kk' ? 'Қосу' : 'Вкл'}
+                </span>
+              </button>
+            )}
+
             <div className="rounded-3xl bg-white p-4 shadow-[0_6px_24px_rgba(0,0,0,0.06)] ring-1 ring-black/5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div className="min-w-0">

@@ -1,5 +1,6 @@
 import { DEFAULT_SETTINGS } from '../config/pricing';
 import { compressBannerImage } from '../utils/imageCompress';
+import { triggerOrderPush } from './pushService';
 import type {
   AdBannerItem,
   AdminSession,
@@ -284,7 +285,9 @@ export async function createOrderDb(input: CreateOrderInput): Promise<TripOrder 
   if (error || !data) {
     throw new Error(error?.message || 'ORDER_CREATE_FAILED');
   }
-  return mapOrderRow(data as DbOrderRow);
+  const created = mapOrderRow(data as DbOrderRow);
+  void triggerOrderPush({ event: 'new_order', orderId: created.id });
+  return created;
 }
 
 export async function fetchOrderById(orderId: string): Promise<TripOrder | null> {
@@ -345,7 +348,9 @@ export async function acceptOrderAtomicDb(
     .select('*')
     .maybeSingle();
   if (error || !data) return null;
-  return mapOrderRow(data as DbOrderRow);
+  const accepted = mapOrderRow(data as DbOrderRow);
+  void triggerOrderPush({ event: 'order_status', orderId: accepted.id, status: 'accepted' });
+  return accepted;
 }
 
 export async function updateOrderStatusDb(
@@ -360,7 +365,9 @@ export async function updateOrderStatusDb(
     .select('*')
     .maybeSingle();
   if (error || !data) return null;
-  return mapOrderRow(data as DbOrderRow);
+  const updated = mapOrderRow(data as DbOrderRow);
+  void triggerOrderPush({ event: 'order_status', orderId: updated.id, status });
+  return updated;
 }
 
 // ---------- Drivers ----------
@@ -1073,7 +1080,9 @@ export async function sendOrderMessageDb(
     .select('*')
     .single();
   if (error || !data) return null;
-  return mapMessageRow(data as DbMessageRow);
+  const saved = mapMessageRow(data as DbMessageRow);
+  void triggerOrderPush({ event: 'chat_message', orderId, senderRole, message: clean });
+  return saved;
 }
 
 export async function markOrderMessagesReadDb(

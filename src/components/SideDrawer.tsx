@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
+  Bell,
   CarFront,
   ChevronRight,
   Clock,
@@ -22,6 +23,8 @@ interface SideDrawerProps {
   profile: UserProfile | null;
   history: TripOrder[];
   isDriverLoggedIn: boolean;
+  pushPermission?: NotificationPermission | 'unsupported';
+  onEnablePush?: () => void;
   onClose: () => void;
   onLanguageChange: (lang: Language) => void;
   onEditProfile: () => void;
@@ -35,6 +38,8 @@ export function SideDrawer({
   profile,
   history,
   isDriverLoggedIn,
+  pushPermission = 'unsupported',
+  onEnablePush,
   onClose,
   onLanguageChange,
   onEditProfile,
@@ -189,6 +194,65 @@ export function SideDrawer({
                     </button>
                   </div>
                 </div>
+
+                {/* Push Notifications */}
+                {pushPermission !== 'unsupported' && (
+                  <button
+                    id="btn-drawer-push"
+                    type="button"
+                    onClick={() => onEnablePush?.()}
+                    disabled={pushPermission === 'granted'}
+                    className="flex w-full items-center justify-between gap-3 py-3.5 text-left transition hover:opacity-80 disabled:opacity-100"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Bell
+                        className={`h-5 w-5 shrink-0 ${
+                          pushPermission === 'granted' ? 'text-[#60B45A]' : 'text-[#71717A]'
+                        }`}
+                        strokeWidth={2}
+                      />
+                      <div className="min-w-0">
+                        <div className="text-[15px] font-bold text-[#141414]">
+                          {isKk ? 'Хабарландырулар' : 'Уведомления'}
+                        </div>
+                        <div className="text-[12px] font-medium text-[#71717A]">
+                          {pushPermission === 'granted'
+                            ? isKk
+                              ? 'Фондық режимде қосулы'
+                              : 'Работают в фоне'
+                            : pushPermission === 'denied'
+                              ? isKk
+                                ? 'Баптауларда бұғатталған'
+                                : 'Заблокированы в настройках'
+                              : isKk
+                                ? 'Қосу үшін басыңыз'
+                                : 'Нажмите, чтобы включить'}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                        pushPermission === 'granted'
+                          ? 'bg-[#EEF7ED] text-[#367532]'
+                          : pushPermission === 'denied'
+                            ? 'bg-rose-50 text-rose-600'
+                            : 'bg-[#60B45A] text-white'
+                      }`}
+                    >
+                      {pushPermission === 'granted'
+                        ? isKk
+                          ? 'Қосулы'
+                          : 'Вкл'
+                        : pushPermission === 'denied'
+                          ? isKk
+                            ? 'Жабық'
+                            : 'Выкл'
+                          : isKk
+                            ? 'Қосу'
+                            : 'Включить'}
+                    </span>
+                  </button>
+                )}
 
                 {/* Trip history */}
                 <button

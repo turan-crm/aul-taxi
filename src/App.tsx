@@ -54,6 +54,11 @@ import {
 } from './services/supabaseApi';
 import { isSupabaseConfigured } from './services/supabaseClient';
 import {
+  enablePushNotifications,
+  getNotificationPermission,
+  syncExistingPushSubscription,
+} from './services/pushService';
+import {
   loadActiveOrderId,
   loadAdminSession,
   loadAppMode,
@@ -121,6 +126,7 @@ export function App() {
   );
   const [adminModeOpen, setAdminModeOpen] = useState(false);
   const [ratingOrder, setRatingOrder] = useState<TripOrder | null>(null);
+  const [pushPermission, setPushPermission] = useState<NotificationPermission | 'unsupported'>(() => getNotificationPermission());
 
   // Passenger Realtime Chat state
   const [chatOpen, setChatOpen] = useState(false);
@@ -257,6 +263,66 @@ export function App() {
     document.documentElement.lang = lang;
     saveLanguage(lang);
   }, [lang]);
+
+  // Sync existing Web Push subscription when language / user / driver changes
+  useEffect(() => {
+    if (pushPermission !== 'granted') return;
+    if (driverModeOpen && driverProfile) {
+      void syncExistingPushSubscription({
+        role: 'driver',
+        lang,
+        driverId: driverProfile.id,
+      });
+    } else if (profile?.phone) {
+      void syncExistingPushSubscription({
+        role: 'passenger',
+        lang,
+        passengerPhone: profile.phone,
+      });
+    }
+  }, [lang, profile?.phone, driverProfile?.id, driverModeOpen, pushPermission]);
+
+  // Listen for push notification taps posted by sw.js so MP3 greetings play on foreground
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+    const onSwMessage = (event: MessageEvent) => {
+      const msg = event.data as { type?: string; status?: string } | undefined;
+      if (msg?.type === 'PUSH_OPENED') {
+        if (msg.status === 'in_progress') {
+          speakTripGreeting('start', lang);
+        } else if (msg.status === 'completed') {
+          speakTripGreeting('end', lang);
+        }
+      }
+    };
+    navigator.serviceWorker.addEventListener('message', onSwMessage);
+    return () => {
+      navigator.serviceWorker.removeEventListener('message', onSwMessage);
+    };
+  }, [lang]);
+
+  const handleEnablePush = useCallback(async () => {
+    const result = await enablePushNotifications({
+      role: driverModeOpen && driverProfile ? 'driver' : 'passenger',
+      lang,
+      passengerPhone: profile?.phone ?? null,
+      driverId: driverProfile?.id ?? null,
+    });
+    setPushPermission(getNotificationPermission());
+    if (result === 'granted') {
+      showToast(
+        lang === 'kk'
+          ? 'Хабарландырулар қосылды!'
+          : 'Уведомления включены!'
+      );
+    } else if (result === 'denied') {
+      showToast(
+        lang === 'kk'
+          ? 'Телефон баптауларынан хабарландыруға рұқсат беріңіз'
+          : 'Разрешите уведомления в настройках телефона'
+      );
+    }
+  }, [driverModeOpen, driverProfile, lang, profile?.phone, showToast]);
 
   // Unlock HTMLAudio & WebAudio on first user gesture for mobile browsers
   useEffect(() => {
@@ -1141,6 +1207,8 @@ export function App() {
             driverRoute={driverRoute}
             hasLiveGps={Boolean(driverLocation)}
             unreadChatCount={unreadChatCount}
+            pushPermission={pushPermission}
+            onEnablePush={handleEnablePush}
             onOpenChat={handleOpenPassengerChat}
             onCancel={handleCancelOrder}
             onNewOrder={handleNewOrder}
@@ -1533,6 +1601,8 @@ export function App() {
         profile={profile}
         history={history}
         isDriverLoggedIn={Boolean(driverProfile)}
+        pushPermission={pushPermission}
+        onEnablePush={handleEnablePush}
         onClose={() => setMenuOpen(false)}
         onLanguageChange={setLang}
         onEditProfile={() => {
