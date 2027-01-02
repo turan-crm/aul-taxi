@@ -552,15 +552,15 @@ export function AdminScreen({
   ];
 
   return (
-    <div className="fixed inset-0 z-[780] flex flex-col bg-[#F6F9F6] text-[#0F1B24]">
+    <div className="fixed inset-0 z-[780] flex flex-col bg-[#F4F4F5] text-[#141414]">
       {/* Header */}
-      <header className="border-b border-[#E2E8E2]/80 bg-white pt-safe">
+      <header className="border-b border-[#E4E4E7]/80 bg-white pt-safe">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 pb-3 sm:px-4">
           <button
             type="button"
             onClick={onBackToPassenger}
             aria-label={t.driverBackToPassenger}
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0F4F0] text-[#0F1B24] transition hover:bg-[#E2E8E2]"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#141414] transition hover:bg-[#E4E4E7]"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
@@ -569,10 +569,10 @@ export function AdminScreen({
             <img
               src="/logo.png"
               alt={t.appName}
-              className="h-9 w-9 shrink-0 rounded-full object-contain shadow-[0_2px_8px_rgba(15,27,36,0.14)]"
+              className="h-9 w-9 shrink-0 rounded-full object-contain shadow-[0_2px_8px_rgba(0,0,0,0.14)]"
             />
             <div className="min-w-0 leading-tight">
-              <div className="truncate text-[13px] font-extrabold text-[#0F1B24] sm:text-[14px]">
+              <div className="truncate text-[13px] font-extrabold text-[#141414] sm:text-[14px]">
                 {t.appName}
               </div>
               <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#367532]">
@@ -582,7 +582,7 @@ export function AdminScreen({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="flex items-center rounded-xl bg-[#F0F4F0] p-0.5">
+            <div className="flex items-center rounded-xl bg-[#F4F4F5] p-0.5">
               <button
                 type="button"
                 onClick={() => onLanguageChange('kk')}
@@ -607,7 +607,7 @@ export function AdminScreen({
               onClick={handleLogout}
               title={t.driverLogout}
               aria-label={t.driverLogout}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-600 transition hover:bg-rose-50 hover:text-rose-600"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-600 transition hover:bg-rose-50 hover:text-rose-600"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -626,8 +626,8 @@ export function AdminScreen({
                 onClick={() => setTab(item.id)}
                 className={`relative flex min-w-[70px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2 text-[10px] font-bold transition ${
                   active
-                    ? 'bg-[#EEF8ED] text-[#367532]'
-                    : 'text-gray-500 hover:bg-[#F0F4F0] hover:text-[#0F1B24]'
+                    ? 'bg-[#EEF7ED] text-[#367532]'
+                    : 'text-gray-500 hover:bg-[#F4F4F5] hover:text-[#141414]'
                 }`}
               >
                 <Icon className="h-4 w-4" strokeWidth={active ? 2.4 : 2} />
@@ -646,21 +646,21 @@ export function AdminScreen({
       {/* Body */}
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col overflow-y-auto p-4 pb-safe">
         {toast && (
-          <div className="animate-fade-in mb-3 flex items-center gap-2 rounded-2xl bg-[#0F1B24] px-4 py-2.5 text-[13px] font-semibold text-white shadow-md">
+          <div className="animate-fade-in mb-3 flex items-center gap-2 rounded-2xl bg-[#141414] px-4 py-2.5 text-[13px] font-semibold text-white shadow-md">
             <span className="h-2 w-2 rounded-full bg-[#60B45A]" />
             <span>{toast}</span>
           </div>
         )}
 
         <div className="mb-3 flex items-center justify-between">
-          <div className="text-[13px] font-extrabold text-[#0F1B24]">
+          <div className="text-[13px] font-extrabold text-[#141414]">
             {tabs.find((x) => x.id === tab)?.label}
           </div>
           <button
             type="button"
             onClick={refreshActiveTab}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[12px] font-bold text-[#367532] shadow-sm ring-1 ring-gray-200 hover:bg-[#EEF8ED]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-[12px] font-bold text-[#367532] shadow-sm ring-1 ring-gray-200 hover:bg-[#EEF7ED]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
             <span>{t.adminRefresh}</span>
@@ -671,7 +671,7 @@ export function AdminScreen({
         {tab === 'drivers' && (
           <div className="space-y-3">
             {/* 3 moderation sub-tabs */}
-            <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#F0F4F0] p-1">
+            <div className="grid grid-cols-3 gap-1 rounded-2xl bg-[#F4F4F5] p-1">
               {(
                 [
                   ['pending', t.adminDriversSubNew, pendingCount],
@@ -685,7 +685,7 @@ export function AdminScreen({
                   onClick={() => setDriverSubTab(status)}
                   className={`flex items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-[11px] font-bold transition ${
                     driverSubTab === status
-                      ? 'bg-white text-[#0F1B24] shadow-sm'
+                      ? 'bg-white text-[#141414] shadow-sm'
                       : 'text-gray-500'
                   }`}
                 >
@@ -699,7 +699,7 @@ export function AdminScreen({
               ))}
             </div>
 
-            <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8E2] bg-white px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-[#E4E4E7] bg-white px-3.5 py-2.5">
               <Search className="h-4 w-4 text-gray-400" />
               <input
                 type="text"
@@ -727,13 +727,13 @@ export function AdminScreen({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="truncate text-[15px] font-extrabold text-[#0F1B24]">
+                      <div className="truncate text-[15px] font-extrabold text-[#141414]">
                         {d.name}
                       </div>
                       <div className="text-[13px] font-medium text-gray-500">
                         {d.phone}
                       </div>
-                      <div className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#F3F6F3] px-2 py-0.5 text-[12px] font-bold text-[#0F1B24]">
+                      <div className="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-[#F4F4F5] px-2 py-0.5 text-[12px] font-bold text-[#141414]">
                         <CarFront className="h-3.5 w-3.5 text-[#60B45A]" />
                         <span>
                           {d.carModel}
@@ -752,10 +752,10 @@ export function AdminScreen({
                         d.isOnline
                           ? 'bg-[#60B45A] text-white'
                           : d.approvalStatus === 'approved'
-                            ? 'bg-[#EEF8ED] text-[#367532]'
+                            ? 'bg-[#EEF7ED] text-[#367532]'
                             : d.approvalStatus === 'rejected'
                               ? 'bg-rose-50 text-rose-600'
-                              : 'bg-[#F0F4F0] text-gray-600'
+                              : 'bg-[#F4F4F5] text-gray-600'
                       }`}
                     >
                       {d.isOnline
@@ -789,7 +789,7 @@ export function AdminScreen({
                           setRejectTarget(d);
                           setRejectReason('');
                         }}
-                        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[#E2E8E2] bg-white text-[13px] font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                        className="flex h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl border border-[#E4E4E7] bg-white text-[13px] font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
                       >
                         <X className="h-4 w-4" />
                         <span>
@@ -814,14 +814,14 @@ export function AdminScreen({
               className="space-y-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-black/5"
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-extrabold text-[#0F1B24]">
+                <h2 className="text-[15px] font-extrabold text-[#141414]">
                   {editingAd ? t.adminAdEditTitle : t.adminAdAddTitle}
                 </h2>
                 {editingAd && (
                   <button
                     type="button"
                     onClick={resetAdForm}
-                    className="text-[12px] font-bold text-gray-500 hover:text-[#0F1B24]"
+                    className="text-[12px] font-bold text-gray-500 hover:text-[#141414]"
                   >
                     {t.cancelPinMode}
                   </button>
@@ -830,7 +830,7 @@ export function AdminScreen({
 
               {/* Photo uploader with auto compression */}
               <div>
-                <div className="mb-1 text-[12px] font-bold text-[#0F1B24]">
+                <div className="mb-1 text-[12px] font-bold text-[#141414]">
                   {t.adminAdPhotoLabel}
                 </div>
                 <input
@@ -841,7 +841,7 @@ export function AdminScreen({
                   className="hidden"
                 />
                 {adImageUrl ? (
-                  <div className="relative overflow-hidden rounded-2xl border border-[#E2E8E2]">
+                  <div className="relative overflow-hidden rounded-2xl border border-[#E4E4E7]">
                     <img
                       src={adImageUrl}
                       alt="preview"
@@ -850,7 +850,7 @@ export function AdminScreen({
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="absolute bottom-2 right-2 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#0F1B24] shadow-md"
+                      className="absolute bottom-2 right-2 rounded-xl bg-white/95 px-3 py-1.5 text-[11px] font-bold text-[#141414] shadow-md"
                     >
                       {uploadingAdPhoto ? t.adminAdPhotoUploading : t.adminAdPhotoUpload}
                     </button>
@@ -860,7 +860,7 @@ export function AdminScreen({
                     type="button"
                     disabled={uploadingAdPhoto}
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#60B45A]/40 bg-[#EEF8ED]/40 text-[12px] font-bold text-[#367532] transition hover:bg-[#EEF8ED]"
+                    className="flex h-28 w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#60B45A]/40 bg-[#EEF7ED]/40 text-[12px] font-bold text-[#367532] transition hover:bg-[#EEF7ED]"
                   >
                     {uploadingAdPhoto ? (
                       <Loader2 className="h-6 w-6 animate-spin" />
@@ -880,11 +880,11 @@ export function AdminScreen({
                 onChange={(e) => setAdTitle(e.target.value)}
                 placeholder={t.adminAdTitlePlaceholder}
                 aria-label={t.adminAdTitleLabel}
-                className="w-full rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
+                className="w-full rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 text-[14px] font-semibold focus:border-[#60B45A] focus:bg-white focus:outline-none"
               />
 
               <div className="grid grid-cols-2 gap-2">
-                <div className="flex items-center gap-1.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+                <div className="flex items-center gap-1.5 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                   <MessageCircle className="h-4 w-4 shrink-0 text-[#60B45A]" />
                   <input
                     type="tel"
@@ -895,7 +895,7 @@ export function AdminScreen({
                     className="min-w-0 flex-1 bg-transparent text-[13px] font-medium focus:outline-none"
                   />
                 </div>
-                <div className="flex items-center gap-1.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+                <div className="flex items-center gap-1.5 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                   <Phone className="h-4 w-4 shrink-0 text-[#60B45A]" />
                   <input
                     type="tel"
@@ -908,7 +908,7 @@ export function AdminScreen({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+              <div className="flex items-center gap-2 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                 <InstagramIcon className="h-4 w-4 shrink-0 text-gray-500" />
                 <input
                   type="text"
@@ -921,13 +921,13 @@ export function AdminScreen({
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 text-[12px] font-bold text-[#0F1B24]">
+                <label className="flex items-center gap-2 text-[12px] font-bold text-[#141414]">
                   <span>{t.adminAdSortLabel}:</span>
                   <input
                     type="number"
                     value={adSortOrder}
                     onChange={(e) => setAdSortOrder(e.target.value)}
-                    className="w-16 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-2 py-1 text-center font-bold focus:border-[#60B45A] focus:outline-none"
+                    className="w-16 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] px-2 py-1 text-center font-bold focus:border-[#60B45A] focus:outline-none"
                   />
                 </label>
 
@@ -936,8 +936,8 @@ export function AdminScreen({
                   onClick={() => setAdIsActive((v) => !v)}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-bold transition ${
                     adIsActive
-                      ? 'bg-[#EEF8ED] text-[#367532]'
-                      : 'bg-[#F0F4F0] text-gray-500'
+                      ? 'bg-[#EEF7ED] text-[#367532]'
+                      : 'bg-[#F4F4F5] text-gray-500'
                   }`}
                 >
                   <Power className="h-3.5 w-3.5" />
@@ -977,14 +977,14 @@ export function AdminScreen({
                       <img
                         src={ad.imageUrl}
                         alt={ad.title}
-                        className="h-20 w-28 shrink-0 rounded-2xl object-cover bg-[#F0F4F0]"
+                        className="h-20 w-28 shrink-0 rounded-2xl object-cover bg-[#F4F4F5]"
                       />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[14px] font-extrabold text-[#0F1B24]">
+                        <div className="truncate text-[14px] font-extrabold text-[#141414]">
                           {ad.title}
                         </div>
                         <div className="mt-1 flex items-center gap-2 text-[12px] font-semibold">
-                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#EEF8ED] px-2 py-0.5 text-[#367532]">
+                          <span className="inline-flex items-center gap-1 rounded-lg bg-[#EEF7ED] px-2 py-0.5 text-[#367532]">
                             <MousePointerClick className="h-3.5 w-3.5" />
                             {ad.clicksCount} {t.adminAdClicksLabel}
                           </span>
@@ -992,7 +992,7 @@ export function AdminScreen({
                             className={`rounded-lg px-2 py-0.5 text-[11px] font-bold ${
                               ad.isActive
                                 ? 'bg-[#60B45A] text-white'
-                                : 'bg-[#F0F4F0] text-gray-500'
+                                : 'bg-[#F4F4F5] text-gray-500'
                             }`}
                           >
                             {ad.isActive ? t.adminAdActiveLabel : t.adminAdPausedLabel}
@@ -1002,7 +1002,7 @@ export function AdminScreen({
                           <button
                             type="button"
                             onClick={() => handleToggleAdActive(ad)}
-                            className="flex h-8 items-center gap-1 rounded-xl bg-[#F0F4F0] px-2.5 text-[11px] font-bold text-[#0F1B24] hover:bg-[#EEF8ED] hover:text-[#367532]"
+                            className="flex h-8 items-center gap-1 rounded-xl bg-[#F4F4F5] px-2.5 text-[11px] font-bold text-[#141414] hover:bg-[#EEF7ED] hover:text-[#367532]"
                           >
                             <Power className="h-3.5 w-3.5" />
                             {ad.isActive ? t.adminAdPausedLabel : t.adminAdActiveLabel}
@@ -1011,7 +1011,7 @@ export function AdminScreen({
                             type="button"
                             aria-label={t.adminEdit}
                             onClick={() => startEditAd(ad)}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-600 hover:bg-[#E2E8E2]"
+                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-600 hover:bg-[#E4E4E7]"
                           >
                             <Pencil className="h-3.5 w-3.5" />
                           </button>
@@ -1019,7 +1019,7 @@ export function AdminScreen({
                             type="button"
                             aria-label={t.adminDelete}
                             onClick={() => handleDeleteAd(ad)}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-500 hover:bg-rose-50 hover:text-rose-600"
+                            className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-500 hover:bg-rose-50 hover:text-rose-600"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -1066,11 +1066,11 @@ export function AdminScreen({
               <div key={field.id}>
                 <label
                   htmlFor={field.id}
-                  className="mb-1 block text-[12px] font-bold text-[#0F1B24]"
+                  className="mb-1 block text-[12px] font-bold text-[#141414]"
                 >
                   {field.label}
                 </label>
-                <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3.5 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white">
+                <div className="flex items-center gap-2 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3.5 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white">
                   <input
                     id={field.id}
                     type="number"
@@ -1081,7 +1081,7 @@ export function AdminScreen({
                     onChange={(e) =>
                       field.onChange(e.target.value.replace(/[^\d]/g, ''))
                     }
-                    className="min-w-0 flex-1 bg-transparent text-[18px] font-extrabold text-[#0F1B24] focus:outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-[18px] font-extrabold text-[#141414] focus:outline-none"
                   />
                   <span className="text-[16px] font-extrabold text-[#60B45A]">₸</span>
                 </div>
@@ -1102,7 +1102,7 @@ export function AdminScreen({
         {/* ---------------- TAB 4: PLACES ---------------- */}
         {tab === 'places' && (
           <div className="space-y-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-[#E2E8E2] bg-white px-3.5 py-2.5">
+            <div className="flex items-center gap-2 rounded-2xl border border-[#E4E4E7] bg-white px-3.5 py-2.5">
               <Search className="h-4 w-4 text-gray-400" />
               <input
                 type="text"
@@ -1148,7 +1148,7 @@ export function AdminScreen({
                                 className={`flex-1 rounded-xl py-1.5 text-[11px] font-bold ${
                                   editPlaceArea === a
                                     ? 'bg-[#60B45A] text-white'
-                                    : 'bg-[#F0F4F0] text-gray-600'
+                                    : 'bg-[#F4F4F5] text-gray-600'
                                 }`}
                               >
                                 {a === 'shornak'
@@ -1172,7 +1172,7 @@ export function AdminScreen({
                           <button
                             type="button"
                             onClick={() => setEditingPlaceId(null)}
-                            className="h-10 rounded-xl bg-[#F0F4F0] px-4 text-[13px] font-bold text-gray-600"
+                            className="h-10 rounded-xl bg-[#F4F4F5] px-4 text-[13px] font-bold text-gray-600"
                           >
                             {t.close}
                           </button>
@@ -1185,7 +1185,7 @@ export function AdminScreen({
                             {place.isPinned && (
                               <Pin className="h-3.5 w-3.5 shrink-0 text-[#60B45A]" />
                             )}
-                            <span className="truncate text-[14px] font-bold text-[#0F1B24]">
+                            <span className="truncate text-[14px] font-bold text-[#141414]">
                               {place.nameKk}
                             </span>
                           </div>
@@ -1211,8 +1211,8 @@ export function AdminScreen({
                             onClick={() => handleTogglePin(place)}
                             className={`flex h-9 w-9 items-center justify-center rounded-xl transition ${
                               place.isPinned
-                                ? 'bg-[#EEF8ED] text-[#367532]'
-                                : 'bg-[#F0F4F0] text-gray-500 hover:bg-[#EEF8ED] hover:text-[#367532]'
+                                ? 'bg-[#EEF7ED] text-[#367532]'
+                                : 'bg-[#F4F4F5] text-gray-500 hover:bg-[#EEF7ED] hover:text-[#367532]'
                             }`}
                           >
                             {place.isPinned ? (
@@ -1229,7 +1229,7 @@ export function AdminScreen({
                               setEditPlaceTitle(place.nameKk);
                               setEditPlaceArea(place.area);
                             }}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-600 hover:bg-[#E2E8E2]"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-600 hover:bg-[#E4E4E7]"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -1237,7 +1237,7 @@ export function AdminScreen({
                             type="button"
                             title={t.adminDelete}
                             onClick={() => handleDeletePlace(place)}
-                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-500 hover:bg-rose-50 hover:text-rose-600"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-500 hover:bg-rose-50 hover:text-rose-600"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -1259,11 +1259,11 @@ export function AdminScreen({
                 <div className="text-[11px] font-bold text-gray-400">
                   {t.adminTodayTrips}
                 </div>
-                <div className="mt-1 text-[22px] font-extrabold text-[#0F1B24]">
+                <div className="mt-1 text-[22px] font-extrabold text-[#141414]">
                   {todayStats.count}
                 </div>
               </div>
-              <div className="rounded-2xl bg-[#EEF8ED] p-3.5 ring-1 ring-[#60B45A]/20">
+              <div className="rounded-2xl bg-[#EEF7ED] p-3.5 ring-1 ring-[#60B45A]/20">
                 <div className="text-[11px] font-bold text-[#367532]">
                   {t.adminTodaySum}
                 </div>
@@ -1290,7 +1290,7 @@ export function AdminScreen({
                   className={`shrink-0 rounded-full px-3 py-1.5 text-[12px] font-bold transition ${
                     orderFilter === key
                       ? 'bg-[#60B45A] text-white'
-                      : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-[#F6F9F6]'
+                      : 'bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-[#F4F4F5]'
                   }`}
                 >
                   {label}
@@ -1315,28 +1315,28 @@ export function AdminScreen({
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[10px] font-bold ${
                         order.status === 'cancelled'
-                          ? 'bg-[#F0F4F0] text-gray-500'
-                          : 'bg-[#EEF8ED] text-[#367532]'
+                          ? 'bg-[#F4F4F5] text-gray-500'
+                          : 'bg-[#EEF7ED] text-[#367532]'
                       }`}
                     >
                       {formatOrderStatus(order.status, lang)}
                     </span>
                   </div>
 
-                  <div className="space-y-1 text-[13px] font-bold text-[#0F1B24]">
+                  <div className="space-y-1 text-[13px] font-bold text-[#141414]">
                     <div className="flex items-center gap-2">
                       <span className="h-2 w-2 shrink-0 rounded-full bg-[#60B45A]" />
                       <span className="truncate">{order.fromName}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="h-2 w-2 shrink-0 rounded-[2px] bg-[#0F1B24]" />
+                      <span className="h-2 w-2 shrink-0 rounded-[2px] bg-[#141414]" />
                       <span className="truncate">{order.toName}</span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#EAEFEA] pt-2 text-[12px]">
+                  <div className="flex items-center justify-between border-t border-[#F4F4F5] pt-2 text-[12px]">
                     <div className="min-w-0 truncate text-gray-500">
-                      <strong className="text-[#0F1B24]">{order.passengerName}</strong> ·{' '}
+                      <strong className="text-[#141414]">{order.passengerName}</strong> ·{' '}
                       {formatRideFormat(order.rideFormat, lang)}
                       {order.driver ? ` · ${order.driver.carNumber}` : ''}
                     </div>
@@ -1354,14 +1354,14 @@ export function AdminScreen({
       {/* Rejection reason modal */}
       {rejectTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-[850] flex items-end justify-center bg-[#0F1B24]/45 p-0 sm:items-center sm:p-4"
+          className="animate-fade-in fixed inset-0 z-[850] flex items-end justify-center bg-[#141414]/45 p-0 sm:items-center sm:p-4"
           onClick={() => setRejectTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="animate-sheet-up w-full max-w-md space-y-3 rounded-t-[28px] bg-white p-5 pb-safe shadow-2xl sm:rounded-[28px]"
           >
-            <h3 className="text-[17px] font-extrabold text-[#0F1B24]">
+            <h3 className="text-[17px] font-extrabold text-[#141414]">
               {t.adminRejectReasonTitle}
             </h3>
             <p className="text-[13px] font-medium text-gray-500">
@@ -1372,13 +1372,13 @@ export function AdminScreen({
               value={rejectReason}
               onChange={(e) => setRejectReason(e.target.value)}
               placeholder={t.adminRejectReasonPlaceholder}
-              className="w-full resize-none rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] p-3 text-[14px] font-medium focus:border-[#60B45A] focus:bg-white focus:outline-none"
+              className="w-full resize-none rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-[14px] font-medium focus:border-[#60B45A] focus:bg-white focus:outline-none"
             />
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setRejectTarget(null)}
-                className="h-11 flex-1 rounded-2xl border border-[#E2E8E2] text-[13px] font-bold text-[#0F1B24]"
+                className="h-11 flex-1 rounded-2xl border border-[#E4E4E7] text-[13px] font-bold text-[#141414]"
               >
                 {t.cancelPinMode}
               </button>

@@ -14,10 +14,10 @@ interface BottomSheetProps {
 }
 
 /**
- * Выдвижная нижняя карточка с 3 состояниями:
- * - collapsed: компактная полоска (~104px), чтобы свободно смотреть и двигать карту
+ * Выдвижная нижняя карточка в стиле Яндекс Go с 3 состояниями:
+ * - collapsed: компактная полоска (~104px), чтобы свободно смотреть карту
  * - default: стандартная карточка заказа
- * - expanded: развёрнутая шторка для поиска адреса
+ * - expanded: развёрнутая шторка для выбора адреса
  */
 export function BottomSheet({
   children,
@@ -88,12 +88,12 @@ export function BottomSheet({
     <section
       ref={sheetRef}
       aria-label="Booking sheet"
-      className="sheet-shell animate-sheet-up fixed inset-x-0 bottom-0 z-[480] mx-auto w-full max-w-xl rounded-t-[32px] transition-[max-height] duration-300"
+      className="sheet-shell animate-sheet-up fixed inset-x-0 bottom-0 z-[480] mx-auto w-full max-w-xl rounded-t-[28px] transition-[max-height] duration-300"
       style={{
-        maxHeight: isCollapsed ? '104px' : isExpanded ? '84vh' : '72vh',
+        maxHeight: isCollapsed ? '104px' : isExpanded ? '86vh' : '74vh',
       }}
     >
-      {/* Subtle brand top accent bar */}
+      {/* Minimalist Yandex Go grab bar */}
       <div
         id="btn-sheet-handle"
         onTouchStart={handleTouchStart}
@@ -110,12 +110,12 @@ export function BottomSheet({
         aria-label={isCollapsed ? expandLabel : collapseLabel}
         className="flex cursor-pointer flex-col items-center justify-center pb-1.5 pt-2.5 select-none"
       >
-        <span className="h-1.5 w-12 rounded-full bg-[#D3DDD2] transition hover:bg-[#60B45A]" />
-        <span className="mt-0.5 text-[#8A969F]">
+        <span className="h-1 w-10 rounded-full bg-[#D4D4D8] transition hover:bg-[#141414]" />
+        <span className="mt-0.5 text-[#A1A1AA]">
           {isCollapsed ? (
-            <ChevronUp className="h-4 w-4 text-[#60B45A]" />
+            <ChevronUp className="h-3.5 w-3.5 text-[#60B45A]" />
           ) : (
-            <ChevronDown className="h-4 w-4" />
+            <ChevronDown className="h-3.5 w-3.5" />
           )}
         </span>
       </div>
@@ -133,7 +133,7 @@ export function BottomSheet({
         <div
           className="no-scrollbar overflow-y-auto px-4 pb-safe"
           style={{
-            maxHeight: isExpanded ? 'calc(84vh - 36px)' : 'calc(72vh - 36px)',
+            maxHeight: isExpanded ? 'calc(86vh - 34px)' : 'calc(74vh - 34px)',
           }}
         >
           {children}

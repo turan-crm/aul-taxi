@@ -24,6 +24,7 @@ import { MapView, type PinMode } from './components/MapView';
 import { OrderChatSheet } from './components/OrderChatSheet';
 import { RideOptions } from './components/RideOptions';
 import { SideDrawer } from './components/SideDrawer';
+import { WelcomeScreen } from './components/WelcomeScreen';
 import {
   getRecommendedPrice,
   MAP_CONFIG,
@@ -55,12 +56,14 @@ import { isSupabaseConfigured } from './services/supabaseClient';
 import {
   loadActiveOrderId,
   loadAdminSession,
+  loadAppMode,
   loadDriverProfile,
   loadLanguage,
   loadSettings,
   loadTripHistory,
   loadUserProfile,
   saveActiveOrderId,
+  saveAppMode,
   saveLanguage,
   saveSettings,
   saveSyncedPlaces,
@@ -112,8 +115,10 @@ export function App() {
   );
   const [history, setHistory] = useState<TripOrder[]>(() => loadTripHistory());
 
-  // Screen mode: always Passenger by default
-  const [driverModeOpen, setDriverModeOpen] = useState(false);
+  // Screen mode: isolated Driver Cabinet if driver is logged in and active
+  const [driverModeOpen, setDriverModeOpen] = useState(
+    () => loadAppMode() === 'driver' && Boolean(loadDriverProfile())
+  );
   const [adminModeOpen, setAdminModeOpen] = useState(false);
   const [ratingOrder, setRatingOrder] = useState<TripOrder | null>(null);
 
@@ -125,22 +130,36 @@ export function App() {
     chatOpenRef.current = chatOpen;
   }, [chatOpen]);
 
-  // Point A (default: Shornak)
-  const [fromSettlementId, setFromSettlementId] = useState<string>('shornak');
+  // Point A (default: user's home village or Shornak)
+  const [fromSettlementId, setFromSettlementId] = useState<string>(() => {
+    const saved = loadUserProfile()?.homeSettlementId;
+    if (saved && SAURAN_SETTLEMENTS.some((s) => s.id === saved)) return saved;
+    return 'shornak';
+  });
   const [fromCustomAddress, setFromCustomAddress] = useState<string | null>(null);
   const [fromCustomArea, setFromCustomArea] = useState<PlaceArea | null>(null);
-  const [fromCoords, setFromCoords] = useState<Coordinates>(
-    MAP_CONFIG.DEFAULT_CENTER
-  );
+  const [fromCoords, setFromCoords] = useState<Coordinates>(() => {
+    const saved = loadUserProfile()?.homeSettlementId;
+    const found = saved
+      ? SAURAN_SETTLEMENTS.find((s) => s.id === saved)
+      : undefined;
+    return found ? { lat: found.lat, lng: found.lng } : MAP_CONFIG.DEFAULT_CENTER;
+  });
   const [fromLandmark, setFromLandmark] = useState<string>('');
 
-  // Point B (district: settlement ID + landmark; village: plain text)
-  const [toSettlementId, setToSettlementId] = useState<string>('turkestan');
+  // Point B (default: Turkestan, or Shornak if home village is Turkestan)
+  const [toSettlementId, setToSettlementId] = useState<string>(() => {
+    const saved = loadUserProfile()?.homeSettlementId;
+    return saved === 'turkestan' ? 'shornak' : 'turkestan';
+  });
   const [toLandmark, setToLandmark] = useState<string>('');
   const [villageToText, setVillageToText] = useState<string>('');
-  const [toCoords, setToCoords] = useState<Coordinates | null>({
-    lat: SAURAN_SETTLEMENTS[1].lat,
-    lng: SAURAN_SETTLEMENTS[1].lng,
+  const [toCoords, setToCoords] = useState<Coordinates | null>(() => {
+    const saved = loadUserProfile()?.homeSettlementId;
+    const targetId = saved === 'turkestan' ? 'shornak' : 'turkestan';
+    const found =
+      SAURAN_SETTLEMENTS.find((s) => s.id === targetId) ?? SAURAN_SETTLEMENTS[1];
+    return { lat: found.lat, lng: found.lng };
   });
 
   // Map & Routing state
@@ -515,9 +534,23 @@ export function App() {
       SAURAN_SETTLEMENTS[1],
     [toSettlementId]
   );
+  const homeSettlementId = profile?.homeSettlementId || 'shornak';
+
+  const orderedSettlements = useMemo(() => {
+    const priorityIds =
+      homeSettlementId === 'turkestan'
+        ? ['turkestan', 'shornak']
+        : [homeSettlementId, 'turkestan'];
+    const priority = priorityIds
+      .map((id) => SAURAN_SETTLEMENTS.find((s) => s.id === id))
+      .filter((s): s is (typeof SAURAN_SETTLEMENTS)[number] => Boolean(s));
+    const rest = SAURAN_SETTLEMENTS.filter((s) => !priorityIds.includes(s.id));
+    return [...priority, ...rest];
+  }, [homeSettlementId]);
+
   const villageSettlements = useMemo(
-    () => SAURAN_SETTLEMENTS.filter((s) => s.id !== 'turkestan'),
-    []
+    () => orderedSettlements.filter((s) => s.id !== 'turkestan'),
+    [orderedSettlements]
   );
 
   const fromArea = fromCustomArea ?? fromSettlement.area;
@@ -928,15 +961,49 @@ export function App() {
     void finalizeOrder(profile);
   };
 
+  const applyHomeSettlementDefaults = useCallback(
+    (homeId?: string) => {
+      if (!homeId) return;
+      const home = SAURAN_SETTLEMENTS.find((s) => s.id === homeId);
+      if (!home) return;
+      const oppositeId = homeId === 'turkestan' ? 'shornak' : 'turkestan';
+      const opposite =
+        SAURAN_SETTLEMENTS.find((s) => s.id === oppositeId) ??
+        SAURAN_SETTLEMENTS[1];
+      setFromSettlementId(home.id);
+      setFromCustomAddress(null);
+      setFromCustomArea(null);
+      setFromCoords({ lat: home.lat, lng: home.lng });
+      setToSettlementId(opposite.id);
+      if (rideScope === 'district') {
+        setToCoords({ lat: opposite.lat, lng: opposite.lng });
+      }
+      setCustomPrice(null);
+      flyTo({ lat: home.lat, lng: home.lng }, 13);
+    },
+    [flyTo, rideScope]
+  );
+
   const handleAuthSubmit = (newProfile: UserProfile) => {
+    const prevHome = profile?.homeSettlementId;
     saveUserProfile(newProfile);
     setProfile(newProfile);
+    if (newProfile.homeSettlementId && newProfile.homeSettlementId !== prevHome) {
+      applyHomeSettlementDefaults(newProfile.homeSettlementId);
+    }
     void syncPassengerProfileDb(newProfile);
     setAuthModalOpen(false);
     if (pendingOrderAfterAuth) {
       setPendingOrderAfterAuth(false);
       void finalizeOrder(newProfile);
     }
+  };
+
+  const handleWelcomeComplete = (newProfile: UserProfile) => {
+    saveUserProfile(newProfile);
+    setProfile(newProfile);
+    applyHomeSettlementDefaults(newProfile.homeSettlementId);
+    void syncPassengerProfileDb(newProfile);
   };
 
   const handleCancelOrder = async () => {
@@ -1024,7 +1091,7 @@ export function App() {
           role="status"
           className="animate-fade-in pointer-events-none fixed inset-x-0 top-20 z-[600] flex justify-center px-4"
         >
-          <div className="flex items-center gap-2 rounded-2xl bg-[#0F1B24] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(15,27,36,0.28)]">
+          <div className="flex items-center gap-2 rounded-2xl bg-[#141414] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_10px_28px_rgba(0,0,0,0.28)]">
             <span className="h-2 w-2 rounded-full bg-[#60B45A]" />
             <span>{toast}</span>
           </div>
@@ -1046,12 +1113,12 @@ export function App() {
             className="flex w-full items-center justify-between gap-3 py-1 text-left"
           >
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-bold text-[#0F1B24]">
+              <div className="flex items-center gap-2 text-[13px] font-bold text-[#141414]">
                 <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60B45A]" />
                 <span className="truncate">{displayFromName}</span>
               </div>
               <div className="mt-0.5 flex items-center gap-2 text-[12px] font-semibold text-gray-500">
-                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#0F1B24]" />
+                <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#141414]" />
                 <span className="truncate">
                   {activeOrder ? activeOrder.toName : displayToName}
                 </span>
@@ -1081,14 +1148,14 @@ export function App() {
         ) : pinMode === 'B' ? (
           <div className="space-y-3 pb-1">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F1B24] text-white">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#141414] text-white">
                 <MapPin className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
                   {t.toLabel}
                 </div>
-                <div className="truncate text-[15px] font-bold text-[#0F1B24]">
+                <div className="truncate text-[15px] font-bold text-[#141414]">
                   {displayToName}
                 </div>
               </div>
@@ -1098,7 +1165,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setPinMode(null)}
-                className="h-12 flex-1 rounded-2xl border border-[#E2E8E2] bg-white text-[14px] font-bold text-[#0F1B24] transition hover:bg-[#F6F9F6]"
+                className="h-12 flex-1 rounded-2xl border border-[#E4E4E7] bg-white text-[14px] font-bold text-[#141414] transition hover:bg-[#F4F4F5]"
               >
                 {t.cancelPinMode}
               </button>
@@ -1116,7 +1183,7 @@ export function App() {
           <div className="space-y-3 pb-1">
             {rideScope === 'district' && route && (
               <div className="flex justify-end">
-                <div className="flex items-center gap-2 rounded-xl bg-[#EEF8ED] px-2.5 py-1 text-[11px] font-bold text-[#367532]">
+                <div className="flex items-center gap-2 rounded-xl bg-[#EEF7ED] px-2.5 py-1 text-[11px] font-bold text-[#367532]">
                   <span className="inline-flex items-center gap-1">
                     <Route className="h-3 w-3" />
                     {route.distanceKm} {t.kmUnit}
@@ -1130,7 +1197,7 @@ export function App() {
               </div>
             )}
 
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F0F4F0] p-1">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F4F4F5] p-1">
               <button
                 id="btn-scope-district"
                 type="button"
@@ -1141,7 +1208,7 @@ export function App() {
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'district'
                     ? 'bg-white text-[#60B45A] shadow-sm'
-                    : 'text-gray-500 hover:text-[#0F1B24]'
+                    : 'text-gray-500 hover:text-[#141414]'
                 }`}
               >
                 {t.scopeDistrict}
@@ -1156,7 +1223,7 @@ export function App() {
                 className={`rounded-xl px-2.5 py-2 text-[12px] font-bold transition ${
                   rideScope === 'village'
                     ? 'bg-white text-[#60B45A] shadow-sm'
-                    : 'text-gray-500 hover:text-[#0F1B24]'
+                    : 'text-gray-500 hover:text-[#141414]'
                 }`}
               >
                 {t.scopeVillage}
@@ -1165,7 +1232,7 @@ export function App() {
 
             {/* Точка А: встроенный список на сайте + GPS + ориентир снизу */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#60B45A]/30 bg-[#EEF8ED]/45 px-3 py-2">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#60B45A]/30 bg-[#EEF7ED]/45 px-3 py-2">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#60B45A]">
                   <span className="h-2 w-2 rounded-full bg-white" />
                 </span>
@@ -1181,7 +1248,7 @@ export function App() {
                     <div className="text-[10px] font-bold uppercase tracking-wider text-[#367532]">
                       {t.fromLabel} · {t.selectSettlementLabel}
                     </div>
-                    <div className="truncate text-[15px] font-bold text-[#0F1B24]">
+                    <div className="truncate text-[15px] font-bold text-[#141414]">
                       {displayFromName}
                     </div>
                   </div>
@@ -1198,7 +1265,7 @@ export function App() {
                   disabled={isLocating}
                   title={t.locateMe}
                   aria-label={t.locateMe}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#60B45A] shadow-sm ring-1 ring-[#60B45A]/20 transition hover:bg-[#EEF8ED] active:scale-95"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#60B45A] shadow-sm ring-1 ring-[#60B45A]/20 transition hover:bg-[#EEF7ED] active:scale-95"
                 >
                   <Navigation className="h-4 w-4" strokeWidth={2.2} />
                 </button>
@@ -1207,7 +1274,7 @@ export function App() {
               {openSettlementPicker === 'A' && (
                 <div
                   id="list-from-settlement"
-                  className="max-h-56 overflow-y-auto rounded-2xl border border-[#60B45A]/25 bg-white p-1.5 shadow-[0_12px_32px_rgba(15,27,36,0.12)]"
+                  className="max-h-56 overflow-y-auto rounded-2xl border border-[#60B45A]/25 bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
                 >
                   <div className="grid grid-cols-1 gap-1">
                     {(rideScope === 'village'
@@ -1222,8 +1289,8 @@ export function App() {
                           onClick={() => handleSelectFromSettlement(s.id)}
                           className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
                             active
-                              ? 'bg-[#EEF8ED] text-[#367532]'
-                              : 'text-[#0F1B24] hover:bg-[#F6F9F6] active:bg-[#F0F4F0]'
+                              ? 'bg-[#EEF7ED] text-[#367532]'
+                              : 'text-[#141414] hover:bg-[#F4F4F5] active:bg-[#F4F4F5]'
                           }`}
                         >
                           <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
@@ -1235,7 +1302,7 @@ export function App() {
                 </div>
               )}
 
-              <div className="flex items-center gap-2 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+              <div className="flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-[#60B45A]" />
                 <input
                   id="input-landmark"
@@ -1243,14 +1310,14 @@ export function App() {
                   value={fromLandmark}
                   onChange={(e) => setFromLandmark(e.target.value)}
                   placeholder={t.landmarkPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#141414] placeholder:text-gray-400 focus:outline-none"
                 />
                 {fromLandmark && (
                   <button
                     type="button"
                     onClick={() => setFromLandmark('')}
                     aria-label={t.clear}
-                    className="text-gray-400 hover:text-[#0F1B24]"
+                    className="text-gray-400 hover:text-[#141414]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1267,7 +1334,7 @@ export function App() {
                     onClick={handleSwapPoints}
                     aria-label={t.swapPoints}
                     title={t.swapPoints}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#60B45A]/25 bg-[#EEF8ED] px-3 py-1 text-[11px] font-bold text-[#367532] transition hover:bg-[#DFF2DC] active:scale-95"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#60B45A]/25 bg-[#EEF7ED] px-3 py-1 text-[11px] font-bold text-[#367532] transition hover:bg-[#E2F2E0] active:scale-95"
                   >
                     <ArrowUpDown className="h-3.5 w-3.5" />
                     <span>{t.swapPoints}</span>
@@ -1282,16 +1349,16 @@ export function App() {
                     onClick={() =>
                       setOpenSettlementPicker((prev) => (prev === 'B' ? null : 'B'))
                     }
-                    className="flex w-full items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 text-left transition focus:border-[#60B45A] focus:bg-white"
+                    className="flex w-full items-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 text-left transition focus:border-[#60B45A] focus:bg-white"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0F1B24]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#141414]">
                       <span className="h-2 w-2 rounded-[2px] bg-white" />
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400">
                         {t.toLabel} · {t.selectSettlementLabel}
                       </div>
-                      <div className="truncate text-[15px] font-bold text-[#0F1B24]">
+                      <div className="truncate text-[15px] font-bold text-[#141414]">
                         {lang === 'kk' ? toSettlement.nameKk : toSettlement.nameRu}
                       </div>
                     </div>
@@ -1305,7 +1372,7 @@ export function App() {
                   {openSettlementPicker === 'B' && (
                     <div
                       id="list-to-settlement"
-                      className="max-h-56 overflow-y-auto rounded-2xl border border-[#E2E8E2] bg-white p-1.5 shadow-[0_12px_32px_rgba(15,27,36,0.12)]"
+                      className="max-h-56 overflow-y-auto rounded-2xl border border-[#E4E4E7] bg-white p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
                     >
                       <div className="grid grid-cols-1 gap-1">
                         {SAURAN_SETTLEMENTS.map((s) => {
@@ -1317,8 +1384,8 @@ export function App() {
                               onClick={() => handleSelectToSettlement(s.id)}
                               className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-[14px] font-bold transition ${
                                 active
-                                  ? 'bg-[#EEF8ED] text-[#367532]'
-                                  : 'text-[#0F1B24] hover:bg-[#F6F9F6] active:bg-[#F0F4F0]'
+                                  ? 'bg-[#EEF7ED] text-[#367532]'
+                                  : 'text-[#141414] hover:bg-[#F4F4F5] active:bg-[#F4F4F5]'
                               }`}
                             >
                               <span>{lang === 'kk' ? s.nameKk : s.nameRu}</span>
@@ -1332,7 +1399,7 @@ export function App() {
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 rounded-xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
+                  <div className="flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2 focus-within:border-[#60B45A] focus-within:bg-white">
                     <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
                     <input
                       id="input-to-landmark"
@@ -1340,14 +1407,14 @@ export function App() {
                       value={toLandmark}
                       onChange={(e) => setToLandmark(e.target.value)}
                       placeholder={t.toLandmarkPlaceholder}
-                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
+                      className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#141414] placeholder:text-gray-400 focus:outline-none"
                     />
                     {toLandmark && (
                       <button
                         type="button"
                         onClick={() => setToLandmark('')}
                         aria-label={t.clear}
-                        className="text-gray-400 hover:text-[#0F1B24]"
+                        className="text-gray-400 hover:text-[#141414]"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -1356,8 +1423,8 @@ export function App() {
                 </div>
               </>
             ) : (
-              <div className="flex items-center gap-2.5 rounded-2xl border border-[#E2E8E2] bg-[#F6F9F6] px-3 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#60B45A]/15">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0F1B24]">
+              <div className="flex items-center gap-2.5 rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] px-3 py-2.5 focus-within:border-[#60B45A] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#60B45A]/15">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#141414]">
                   <span className="h-2 w-2 rounded-[2px] bg-white" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -1370,7 +1437,7 @@ export function App() {
                     value={villageToText}
                     onChange={(e) => setVillageToText(e.target.value)}
                     placeholder={t.villageToPlaceholder}
-                    className="w-full bg-transparent text-[14px] font-semibold text-[#0F1B24] placeholder:text-gray-400 focus:outline-none"
+                    className="w-full bg-transparent text-[14px] font-semibold text-[#141414] placeholder:text-gray-400 focus:outline-none"
                   />
                 </div>
                 {villageToText && (
@@ -1378,7 +1445,7 @@ export function App() {
                     type="button"
                     onClick={() => setVillageToText('')}
                     aria-label={t.clear}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-[#E2E8E2]/70 hover:text-[#0F1B24]"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 hover:bg-[#E4E4E7]/70 hover:text-[#141414]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -1399,7 +1466,7 @@ export function App() {
             />
 
             {!isInstalledPwa && (
-              <div className="flex items-center justify-between gap-2.5 rounded-[20px] border border-[#CBE6C7] bg-[#EEF8ED] px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-2.5 rounded-[20px] border border-[#C9E3C6] bg-[#EEF7ED] px-3.5 py-2.5">
                 <div className="flex min-w-0 items-center gap-2 text-[12px] font-bold text-[#367532]">
                   <Download className="h-4 w-4 shrink-0" />
                   <span className="leading-snug">{t.pwaGateBanner}</span>
@@ -1449,6 +1516,7 @@ export function App() {
         ads={ads}
         bottomOffsetPx={bottomOffsetPx}
         hidden={
+          !profile?.homeSettlementId ||
           driverModeOpen ||
           adminModeOpen ||
           menuOpen ||
@@ -1514,19 +1582,45 @@ export function App() {
         />
       )}
 
-      {/* Full Driver Screen (Login/Register, Approval Pending/Rejected, Online Feed, Live GPS Broadcast, Chat) */}
+      {/* Full Driver Screen (isolated Driver Cabinet when logged in) */}
       {driverModeOpen && (
         <DriverScreen
           lang={lang}
           driver={driverProfile}
           onLanguageChange={setLang}
-          onDriverChange={setDriverProfile}
+          onDriverChange={(next) => {
+            setDriverProfile(next);
+            if (next) {
+              saveAppMode('driver');
+              setDriverModeOpen(true);
+            } else {
+              saveAppMode('passenger');
+              setDriverModeOpen(false);
+            }
+          }}
           onAdminLogin={(session) => {
             setAdminSession(session);
+            saveAppMode('passenger');
             setDriverModeOpen(false);
             setAdminModeOpen(true);
           }}
-          onBackToPassenger={() => setDriverModeOpen(false)}
+          onBackToPassenger={() => {
+            if (!driverProfile) {
+              saveAppMode('passenger');
+              setDriverModeOpen(false);
+            }
+          }}
+        />
+      )}
+
+      {/* First-visit Welcome Onboarding (Name, Phone, Home Village) */}
+      {!profile?.homeSettlementId && !driverModeOpen && !adminModeOpen && (
+        <WelcomeScreen
+          lang={lang}
+          initialProfile={profile}
+          onLanguageChange={setLang}
+          onComplete={handleWelcomeComplete}
+          onOpenDriverLogin={() => setDriverModeOpen(true)}
         />
       )}
 

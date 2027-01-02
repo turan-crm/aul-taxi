@@ -101,9 +101,9 @@ export function AdBanner({
         type="button"
         onClick={() => setMode('center-manual')}
         style={{ bottom: `${bottomOffsetPx + 14}px` }}
-        className="glass-surface animate-fade-in fixed left-3 z-[440] flex h-11 items-center gap-2 rounded-full px-3.5 text-[12px] font-extrabold text-[#0F1B24] transition-[bottom,transform] duration-200 hover:bg-white hover:text-[#367532] active:scale-95 sm:left-4"
+        className="glass-surface animate-fade-in fixed left-3 z-[440] flex h-11 items-center gap-2 rounded-full px-3.5 text-[12px] font-extrabold text-[#141414] transition-[bottom,transform] duration-200 hover:bg-white hover:text-[#367532] active:scale-95 sm:left-4"
       >
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EEF8ED] text-[#60B45A] ring-1 ring-[#CBE6C7]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EEF7ED] text-[#60B45A] ring-1 ring-[#C9E3C6]">
           <Megaphone className="h-3.5 w-3.5" strokeWidth={2.3} />
         </span>
         <span>{t.adBadge}</span>
@@ -114,18 +114,18 @@ export function AdBanner({
   // 2. Center modal card (auto-collapses after 3s on initial open)
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[620] flex items-center justify-center bg-[#0F1B24]/45 p-4 backdrop-blur-[2px]"
+      className="animate-fade-in fixed inset-0 z-[620] flex items-center justify-center bg-[#141414]/45 p-4 backdrop-blur-[2px]"
       onClick={() => setMode('pill')}
     >
       <div
         onClick={(e) => e.stopPropagation()}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="animate-sheet-up relative w-full max-w-sm overflow-hidden rounded-[26px] bg-white shadow-[0_20px_60px_rgba(15,27,36,0.3)] ring-1 ring-black/5"
+        className="animate-sheet-up relative w-full max-w-sm overflow-hidden rounded-[26px] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.3)] ring-1 ring-black/5"
       >
         {/* 3-second shrink progress bar on initial auto-show */}
         {mode === 'center-auto' && (
-          <div className="h-1 w-full bg-[#EEF8ED]">
+          <div className="h-1 w-full bg-[#EEF7ED]">
             <div
               className="h-full bg-[#60B45A]"
               style={{
@@ -136,7 +136,7 @@ export function AdBanner({
         )}
 
         {/* Photo header */}
-        <div className="relative h-48 w-full overflow-hidden bg-[#EEF8ED]">
+        <div className="relative h-48 w-full overflow-hidden bg-[#EEF7ED]">
           <img
             key={current.id}
             src={current.imageUrl}
@@ -144,10 +144,10 @@ export function AdBanner({
             className="animate-fade-in h-full w-full object-cover"
           />
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0F1B24]/75 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#141414]/75 to-transparent" />
 
           {/* Corner badge */}
-          <span className="absolute left-3 top-3 rounded-full bg-white/92 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#0F1B24] shadow-sm backdrop-blur-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-white/92 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#141414] shadow-sm backdrop-blur-sm">
             {t.adBadge}
           </span>
 
@@ -156,7 +156,7 @@ export function AdBanner({
             type="button"
             onClick={() => setMode('pill')}
             aria-label={t.close}
-            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/92 text-[#0F1B24] shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
+            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/92 text-[#141414] shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
           >
             <X className="h-4 w-4" />
           </button>
@@ -184,7 +184,7 @@ export function AdBanner({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleTrackClick(current.id)}
-                className="flex h-11 items-center justify-center gap-1 rounded-2xl bg-[#EEF8ED] px-2 text-[12px] font-bold text-[#367532] transition hover:bg-[#DFF2DC] active:scale-[0.98]"
+                className="flex h-11 items-center justify-center gap-1 rounded-2xl bg-[#EEF7ED] px-2 text-[12px] font-bold text-[#367532] transition hover:bg-[#E2F2E0] active:scale-[0.98]"
               >
                 <MessageCircle className="h-4 w-4 shrink-0" />
                 <span className="truncate">WhatsApp</span>
@@ -208,7 +208,7 @@ export function AdBanner({
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleTrackClick(current.id)}
-                className="flex h-11 items-center justify-center gap-1 rounded-2xl bg-[#F3F6F3] px-2 text-[12px] font-bold text-[#0F1B24] transition hover:bg-[#E2E8E2] active:scale-[0.98]"
+                className="flex h-11 items-center justify-center gap-1 rounded-2xl bg-[#F4F4F5] px-2 text-[12px] font-bold text-[#141414] transition hover:bg-[#E4E4E7] active:scale-[0.98]"
               >
                 <InstagramIcon className="h-4 w-4 shrink-0" />
                 <span className="truncate">{t.adInstagram}</span>

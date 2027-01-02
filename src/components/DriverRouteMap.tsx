@@ -15,14 +15,14 @@ interface DriverRouteMapProps {
 
 function makePinIcon(label: 'A' | 'B') {
   const isA = label === 'A';
-  const color = isA ? '#60B45A' : '#0F1B24';
+  const color = isA ? '#60B45A' : '#141414';
   const inner = isA
     ? `<circle cx="12" cy="12" r="4" fill="#FFFFFF"/>`
     : `<rect x="8" y="8" width="8" height="8" rx="1.5" fill="#FFFFFF"/>`;
 
   return L.divIcon({
     className: 'aul-driver-pin',
-    html: `<div style="width:24px;height:24px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 3px 10px rgba(15,27,36,0.28);display:flex;align-items:center;justify-content:center;">
+    html: `<div style="width:24px;height:24px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;">
       <svg width="24" height="24" viewBox="0 0 24 24">${inner}</svg>
     </div>`,
     iconSize: [24, 24],
@@ -216,14 +216,14 @@ export function DriverRouteMap({
       className={
         expanded
           ? 'fixed inset-0 z-[810] flex flex-col bg-white'
-          : 'relative h-52 w-full overflow-hidden rounded-2xl border border-[#E2E8E2] bg-[#E9EEF2]'
+          : 'relative h-52 w-full overflow-hidden rounded-2xl border border-[#E4E4E7] bg-[#E9EEF2]'
       }
     >
       <div ref={mapDivRef} className="h-full w-full" />
 
       {/* Route distance & ETA pill */}
       {route && (
-        <div className="pointer-events-none absolute left-2.5 top-2.5 z-[400] flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#0F1B24] shadow-md ring-1 ring-black/5">
+        <div className="pointer-events-none absolute left-2.5 top-2.5 z-[400] flex items-center gap-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-[#141414] shadow-md ring-1 ring-black/5">
           <span className="inline-flex items-center gap-1 text-[#367532]">
             <Route className="h-3.5 w-3.5" />
             {route.distanceKm} {t.kmUnit}
@@ -241,7 +241,7 @@ export function DriverRouteMap({
         type="button"
         onClick={() => setExpanded((v) => !v)}
         aria-label={expanded ? t.close : t.sheetExpand}
-        className="absolute right-2.5 top-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 text-[#0F1B24] shadow-md ring-1 ring-black/5 transition hover:bg-[#EEF8ED] hover:text-[#367532] active:scale-95"
+        className="absolute right-2.5 top-2.5 z-[400] flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 text-[#141414] shadow-md ring-1 ring-black/5 transition hover:bg-[#EEF7ED] hover:text-[#367532] active:scale-95"
       >
         {expanded ? (
           <Minimize2 className="h-4 w-4" />

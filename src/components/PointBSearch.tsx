@@ -147,15 +147,15 @@ export function PointBSearch({
     <div ref={wrapperRef} className="relative">
       {/* Input box */}
       <div
-        className={`flex items-center gap-2.5 rounded-2xl border bg-[#F6F9F6] px-3 py-2.5 transition ${
+        className={`flex items-center gap-2.5 rounded-2xl border bg-[#F4F4F5] px-3 py-2.5 transition ${
           isOpen
             ? 'border-[#60B45A] bg-white ring-4 ring-[#60B45A]/12'
             : selectedPlace
               ? 'border-[#60B45A]/40 bg-white'
-              : 'border-[#E2E8E2] hover:border-gray-300'
+              : 'border-[#E4E4E7] hover:border-gray-300'
         }`}
       >
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#0F1B24] text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#141414] text-white">
           <span className="h-2 w-2 rounded-[2px] bg-white" />
         </span>
 
@@ -171,7 +171,7 @@ export function PointBSearch({
           }}
           placeholder={t.toPlaceholder}
           autoComplete="off"
-          className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[#0F1B24] placeholder:font-medium placeholder:text-gray-400 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[15px] font-semibold text-[#141414] placeholder:font-medium placeholder:text-gray-400 focus:outline-none"
         />
 
         {value ? (
@@ -179,7 +179,7 @@ export function PointBSearch({
             type="button"
             onClick={handleClear}
             aria-label={t.clear}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-[#F0F4F0] hover:text-[#0F1B24]"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-gray-400 transition hover:bg-[#F4F4F5] hover:text-[#141414]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -193,7 +193,7 @@ export function PointBSearch({
             }}
             title={t.pickOnMap}
             aria-label={t.pickOnMap}
-            className="flex h-8 shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[12px] font-semibold text-[#367532] shadow-sm ring-1 ring-gray-200 transition hover:bg-[#EEF8ED]"
+            className="flex h-8 shrink-0 items-center gap-1 rounded-xl bg-white px-2.5 text-[12px] font-semibold text-[#367532] shadow-sm ring-1 ring-gray-200 transition hover:bg-[#EEF7ED]"
           >
             <Crosshair className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">{t.pickOnMap}</span>
@@ -203,13 +203,13 @@ export function PointBSearch({
 
       {/* Autocomplete dropdown panel */}
       {isOpen && (
-        <div className="mt-2 max-h-[300px] overflow-y-auto rounded-2xl border border-[#EAEFEA] bg-white p-1.5 shadow-[0_14px_40px_rgba(15,27,36,0.16)]">
+        <div className="mt-2 max-h-[300px] overflow-y-auto rounded-2xl border border-[#F4F4F5] bg-white p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.16)]">
           {/* Custom new place option when typing */}
           {showCustomOption && (
             <button
               type="button"
               onClick={handleAddCustom}
-              className="mb-1 flex w-full items-center gap-2.5 rounded-xl bg-[#EEF8ED] px-3 py-2 text-left transition hover:bg-[#DFF2DC] active:scale-[0.99]"
+              className="mb-1 flex w-full items-center gap-2.5 rounded-xl bg-[#EEF7ED] px-3 py-2 text-left transition hover:bg-[#E2F2E0] active:scale-[0.99]"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#60B45A] text-white shadow-sm">
                 <Plus className="h-4 w-4" strokeWidth={2.5} />
@@ -234,12 +234,12 @@ export function PointBSearch({
               onFocusChange(false);
               onPickOnMap();
             }}
-            className="mb-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-[#F6F9F6] active:scale-[0.99]"
+            className="mb-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-[#F4F4F5] active:scale-[0.99]"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F0F4F0] text-[#0F1B24]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#141414]">
               <Crosshair className="h-4 w-4" />
             </span>
-            <span className="text-[13px] font-semibold text-[#0F1B24]">
+            <span className="text-[13px] font-semibold text-[#141414]">
               {t.pickOnMap}
             </span>
           </button>
@@ -260,19 +260,19 @@ export function PointBSearch({
                     key={place.id}
                     type="button"
                     onClick={() => handleSelect(place)}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-[#EEF8ED]/60 active:scale-[0.99]"
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left transition hover:bg-[#EEF7ED]/60 active:scale-[0.99]"
                   >
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                         place.area === 'turkestan'
-                          ? 'bg-[#0F1B24] text-white'
-                          : 'bg-[#EEF8ED] text-[#367532]'
+                          ? 'bg-[#141414] text-white'
+                          : 'bg-[#EEF7ED] text-[#367532]'
                       }`}
                     >
                       <MapPin className="h-4 w-4" strokeWidth={2.2} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[14px] font-semibold text-[#0F1B24]">
+                      <div className="text-[14px] font-semibold text-[#141414]">
                         {name}
                       </div>
                       {place.address && (
@@ -282,11 +282,11 @@ export function PointBSearch({
                       )}
                     </div>
                     {place.isCustom ? (
-                      <span className="shrink-0 rounded-lg bg-[#EEF8ED] px-2 py-0.5 text-[10px] font-bold text-[#367532]">
+                      <span className="shrink-0 rounded-lg bg-[#EEF7ED] px-2 py-0.5 text-[10px] font-bold text-[#367532]">
                         {t.searchSavedBadge}
                       </span>
                     ) : showAreaBadge ? (
-                      <span className="shrink-0 rounded-lg bg-[#F0F4F0] px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+                      <span className="shrink-0 rounded-lg bg-[#F4F4F5] px-2 py-0.5 text-[10px] font-semibold text-gray-500">
                         {areaBadge}
                       </span>
                     ) : null}
@@ -298,7 +298,7 @@ export function PointBSearch({
 
           {/* Nominatim OSM results (Turkestan region) */}
           {value.trim().length >= 2 && (
-            <div className="mt-1 border-t border-[#EAEFEA] pt-2">
+            <div className="mt-1 border-t border-[#F4F4F5] pt-2">
               <div className="flex items-center justify-between px-3 pb-1">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
                   {t.searchOsmTitle}
@@ -314,13 +314,13 @@ export function PointBSearch({
                     key={item.id}
                     type="button"
                     onClick={() => handleSelect(item)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-[#F6F9F6] active:scale-[0.99]"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition hover:bg-[#F4F4F5] active:scale-[0.99]"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F0F4F0] text-gray-500">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-gray-500">
                       <Search className="h-3.5 w-3.5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-semibold text-[#0F1B24]">
+                      <div className="truncate text-[13px] font-semibold text-[#141414]">
                         {getPlaceName(item, lang)}
                       </div>
                       {item.address && (

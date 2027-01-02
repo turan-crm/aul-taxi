@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aul-taxi-shell-v5';
+const CACHE_NAME = 'aul-taxi-shell-v6';
 const STATIC_SHELL = [
   '/manifest.webmanifest',
   '/logo.png',

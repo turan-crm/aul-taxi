@@ -6,11 +6,13 @@ import {
   Clock,
   Globe,
   History,
+  MapPin,
   Pencil,
   RotateCw,
   User,
   X,
 } from 'lucide-react';
+import { SAURAN_SETTLEMENTS } from '../data/defaultPlaces';
 import { formatPrice, formatRideFormat, TRANSLATIONS } from '../i18n/translations';
 import type { Language, TripOrder, UserProfile } from '../types/taxi';
 
@@ -40,9 +42,14 @@ export function SideDrawer({
   onRepeatOrder,
 }: SideDrawerProps) {
   const t = TRANSLATIONS[lang];
+  const isKk = lang === 'kk';
   const [view, setView] = useState<'main' | 'history'>('main');
 
   if (!isOpen) return null;
+
+  const homeSettlement = profile?.homeSettlementId
+    ? SAURAN_SETTLEMENTS.find((s) => s.id === profile.homeSettlementId)
+    : null;
 
   const handleClose = () => {
     setView('main');
@@ -52,7 +59,7 @@ export function SideDrawer({
   const formatDate = (iso: string) => {
     try {
       const d = new Date(iso);
-      return d.toLocaleString(lang === 'kk' ? 'kk-KZ' : 'ru-RU', {
+      return d.toLocaleString(isKk ? 'kk-KZ' : 'ru-RU', {
         day: '2-digit',
         month: 'short',
         hour: '2-digit',
@@ -65,7 +72,7 @@ export function SideDrawer({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[650] flex bg-[#0F1B24]/50 backdrop-blur-[4px]"
+      className="animate-fade-in fixed inset-0 z-[650] flex bg-black/40 backdrop-blur-[2px]"
       onClick={handleClose}
     >
       <aside
@@ -73,34 +80,29 @@ export function SideDrawer({
         aria-modal="true"
         aria-label={t.appName}
         onClick={(e) => e.stopPropagation()}
-        className="animate-slide-in-left flex h-full w-[85%] max-w-[348px] flex-col bg-[#F3F6F3] shadow-[16px_0_48px_rgba(15,27,36,0.28)]"
+        className="animate-slide-in-left flex h-full w-[85%] max-w-[340px] flex-col bg-white shadow-[12px_0_40px_rgba(0,0,0,0.18)]"
       >
-        {/* Signature dark-navy brand header */}
-        <div className="brand-header-surface flex items-center justify-between gap-3 px-4 pb-4 pt-safe text-white">
+        {/* Minimalist Yandex Go drawer header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#F4F4F5] px-5 pb-4 pt-safe">
           {view === 'history' ? (
             <button
               type="button"
               onClick={() => setView('main')}
-              className="flex items-center gap-2 text-[15px] font-extrabold text-white transition hover:text-[#98D994]"
+              className="flex items-center gap-2 text-[16px] font-extrabold text-[#141414]"
             >
               <ArrowLeft className="h-5 w-5" />
               <span>{t.historyTitle}</span>
             </button>
           ) : (
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white p-0.5 shadow-[0_6px_18px_rgba(0,0,0,0.28)] ring-2 ring-[#60B45A]/50">
-                <img
-                  src="/logo.png"
-                  alt={t.appName}
-                  className="h-full w-full rounded-full object-contain"
-                />
-              </div>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <img
+                src="/logo.png"
+                alt={t.appName}
+                className="h-10 w-10 shrink-0 rounded-full object-contain"
+              />
               <div className="min-w-0">
-                <div className="truncate text-[14px] font-extrabold leading-tight tracking-[-0.01em] text-white">
+                <div className="truncate text-[14px] font-extrabold tracking-[-0.02em] text-[#141414]">
                   {t.appName}
-                </div>
-                <div className="mt-0.5 truncate text-[11px] font-medium text-white/65">
-                  {t.tagline}
                 </div>
               </div>
             </div>
@@ -110,7 +112,7 @@ export function SideDrawer({
             type="button"
             onClick={handleClose}
             aria-label={t.menuClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/12 text-white/90 transition hover:bg-white/20 active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F4F5] text-[#52525B] transition hover:bg-[#E4E4E7]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -118,21 +120,29 @@ export function SideDrawer({
 
         {/* Drawer content */}
         {view === 'main' ? (
-          <div className="flex flex-1 flex-col justify-between overflow-y-auto p-4 pb-safe">
-            <div className="space-y-3">
-              {/* Profile card */}
-              <div className="elevated-card rounded-[22px] p-3.5">
+          <div className="flex flex-1 flex-col justify-between overflow-y-auto px-4 pb-safe pt-4">
+            <div className="space-y-2">
+              {/* Profile row */}
+              <div className="rounded-2xl bg-[#F4F4F5] p-3.5">
                 <div className="flex items-center gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#EEF8ED] text-[#367532] ring-1 ring-[#CBE6C7]">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-[#141414] shadow-sm">
                     <User className="h-5 w-5" strokeWidth={2.2} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-extrabold text-[#0F1B24]">
+                    <div className="truncate text-[16px] font-extrabold text-[#141414]">
                       {profile?.name || t.profileGuest}
                     </div>
-                    <div className="truncate text-[12px] font-semibold text-[#5B6770]">
+                    <div className="truncate text-[12px] font-semibold text-[#71717A]">
                       {profile?.phone || '+7 (___) ___-__-__'}
                     </div>
+                    {homeSettlement && (
+                      <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#EEF7ED] px-2 py-0.5 text-[11px] font-bold text-[#367532]">
+                        <MapPin className="h-3 w-3" />
+                        <span>
+                          {isKk ? homeSettlement.nameKk : homeSettlement.nameRu}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <button
                     id="btn-drawer-edit-profile"
@@ -143,70 +153,65 @@ export function SideDrawer({
                     }}
                     title={t.profileEdit}
                     aria-label={t.profileEdit}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3F6F3] text-[#367532] ring-1 ring-[#E2E8E2] transition hover:bg-[#EEF8ED] active:scale-95"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#141414] shadow-sm transition hover:bg-[#E4E4E7] active:scale-95"
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              {/* Language switcher card */}
-              <div className="elevated-card flex items-center justify-between rounded-[22px] px-3.5 py-2.5">
-                <div className="flex items-center gap-2.5 text-[14px] font-bold text-[#0F1B24]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF8ED] text-[#60B45A]">
-                    <Globe className="h-4 w-4" />
-                  </span>
-                  <span>{t.languageLabel}</span>
+              {/* Menu rows with hairline separators */}
+              <div className="divide-y divide-[#F4F4F5] pt-2">
+                {/* Language switcher */}
+                <div className="flex items-center justify-between py-3.5">
+                  <div className="flex items-center gap-3 text-[15px] font-bold text-[#141414]">
+                    <Globe className="h-5 w-5 text-[#71717A]" strokeWidth={2} />
+                    <span>{t.languageLabel}</span>
+                  </div>
+                  <div className="flex items-center rounded-full bg-[#F4F4F5] p-1">
+                    <button
+                      type="button"
+                      onClick={() => onLanguageChange('kk')}
+                      className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
+                        isKk ? 'bg-[#141414] text-white' : 'text-[#71717A]'
+                      }`}
+                    >
+                      ҚАЗ
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onLanguageChange('ru')}
+                      className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
+                        !isKk ? 'bg-[#141414] text-white' : 'text-[#71717A]'
+                      }`}
+                    >
+                      РУС
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center rounded-full bg-[#F3F6F3] p-1 ring-1 ring-[#E2E8E2]">
-                  <button
-                    type="button"
-                    onClick={() => onLanguageChange('kk')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                      lang === 'kk'
-                        ? 'bg-[#60B45A] text-white shadow-sm'
-                        : 'text-[#5B6770] hover:text-[#0F1B24]'
-                    }`}
-                  >
-                    ҚАЗ
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onLanguageChange('ru')}
-                    className={`rounded-full px-3 py-1 text-[11px] font-extrabold transition ${
-                      lang === 'ru'
-                        ? 'bg-[#60B45A] text-white shadow-sm'
-                        : 'text-[#5B6770] hover:text-[#0F1B24]'
-                    }`}
-                  >
-                    РУС
-                  </button>
-                </div>
-              </div>
 
-              {/* Trip history button */}
-              <button
-                id="btn-drawer-history"
-                type="button"
-                onClick={() => setView('history')}
-                className="elevated-card flex w-full items-center gap-3 rounded-[22px] px-3.5 py-3 text-left transition hover:bg-white active:scale-[0.99]"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#F3F6F3] text-[#0F1B24]">
-                  <History className="h-5 w-5" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[14px] font-extrabold text-[#0F1B24]">
-                    {t.historyTitle}
+                {/* Trip history */}
+                <button
+                  id="btn-drawer-history"
+                  type="button"
+                  onClick={() => setView('history')}
+                  className="flex w-full items-center gap-3 py-3.5 text-left transition hover:opacity-80"
+                >
+                  <History className="h-5 w-5 shrink-0 text-[#71717A]" strokeWidth={2} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[15px] font-bold text-[#141414]">
+                      {t.historyTitle}
+                    </div>
+                    <div className="text-[12px] font-medium text-[#71717A]">
+                      {history.length > 0 ? history.length : t.historyEmpty}
+                    </div>
                   </div>
-                  <div className="text-[12px] font-medium text-[#5B6770]">
-                    {history.length > 0 ? history.length : t.historyEmpty}
-                  </div>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#8A969F]" />
-              </button>
+                  <ChevronRight className="h-4 w-4 text-[#A1A1AA]" />
+                </button>
+              </div>
             </div>
 
-            {/* Bottom action: Become a Driver (NO Admin button!) */}
+            {/* Bottom action: Become a Driver */}
             <div className="pt-4">
               <button
                 id="btn-become-driver"
@@ -215,43 +220,43 @@ export function SideDrawer({
                   handleClose();
                   onBecomeDriver();
                 }}
-                className="brand-btn flex w-full items-center gap-3 rounded-[22px] p-3.5 text-left transition active:scale-[0.98]"
+                className="flex w-full items-center gap-3 rounded-2xl bg-[#141414] p-4 text-left text-white shadow-[0_8px_22px_rgba(20,20,20,0.18)] transition hover:bg-[#27272A] active:scale-[0.98]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/22">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#60B45A] text-white">
                   <CarFront className="h-5 w-5" strokeWidth={2.3} />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-[15px] font-extrabold leading-tight">
                     {isDriverLoggedIn ? t.driverCabinet : t.becomeDriver}
                   </div>
-                  <div className="mt-0.5 truncate text-[11px] font-semibold text-white/85">
+                  <div className="mt-0.5 truncate text-[11px] font-medium text-white/70">
                     {t.driverSubtitle}
                   </div>
                 </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-white/90" />
+                <ChevronRight className="h-5 w-5 shrink-0 text-white/70" />
               </button>
             </div>
           </div>
         ) : (
           /* Trip history view inside drawer */
-          <div className="flex-1 overflow-y-auto p-4 pb-safe">
+          <div className="flex-1 overflow-y-auto bg-[#F4F4F5] p-4 pb-safe">
             {history.length === 0 ? (
               <div className="flex h-48 flex-col items-center justify-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#8A969F] shadow-sm ring-1 ring-[#E2E8E2]">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#A1A1AA] shadow-sm">
                   <History className="h-6 w-6" />
                 </span>
-                <p className="mt-3 text-[14px] font-bold text-[#5B6770]">
+                <p className="mt-3 text-[14px] font-bold text-[#71717A]">
                   {t.historyEmpty}
                 </p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {history.map((trip) => (
                   <div
                     key={trip.id}
-                    className="elevated-card space-y-2.5 rounded-[22px] p-3.5"
+                    className="space-y-2.5 rounded-2xl bg-white p-3.5 shadow-[0_1px_4px_rgba(0,0,0,0.04)]"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#6B7882]">
+                    <div className="flex items-center justify-between text-[11px] font-semibold text-[#71717A]">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {formatDate(trip.createdAt)}
@@ -259,8 +264,8 @@ export function SideDrawer({
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                           trip.status === 'cancelled'
-                            ? 'bg-[#EEF2F0] text-[#5B6770]'
-                            : 'bg-[#EEF8ED] text-[#367532] ring-1 ring-[#CBE6C7]'
+                            ? 'bg-[#F4F4F5] text-[#71717A]'
+                            : 'bg-[#EEF7ED] text-[#367532]'
                         }`}
                       >
                         {trip.status === 'cancelled'
@@ -271,21 +276,21 @@ export function SideDrawer({
                       </span>
                     </div>
 
-                    <div className="space-y-1.5 text-[13px] font-bold text-[#0F1B24]">
+                    <div className="space-y-1.5 text-[13px] font-bold text-[#141414]">
                       <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60B45A] ring-2 ring-[#EEF8ED]" />
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#60B45A]" />
                         <span className="truncate">{trip.fromName}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="h-2.5 w-2.5 shrink-0 rounded-[3px] bg-[#0F1B24]" />
+                        <span className="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-[#141414]" />
                         <span className="truncate">{trip.toName}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-[#F0F4F0] pt-2">
-                      <div className="text-[12px] font-extrabold text-[#367532]">
+                    <div className="flex items-center justify-between border-t border-[#F4F4F5] pt-2">
+                      <div className="text-[13px] font-extrabold text-[#141414]">
                         {formatPrice(trip.price)} ·{' '}
-                        <span className="font-semibold text-[#5B6770]">
+                        <span className="font-semibold text-[#71717A]">
                           {formatRideFormat(trip.rideFormat, lang)}
                         </span>
                       </div>
@@ -295,7 +300,7 @@ export function SideDrawer({
                           handleClose();
                           onRepeatOrder(trip);
                         }}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#F3F6F3] px-3 py-1 text-[11px] font-bold text-[#0F1B24] ring-1 ring-[#E2E8E2] transition hover:bg-[#EEF8ED] hover:text-[#367532]"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-bold text-[#141414] transition hover:bg-[#E4E4E7]"
                       >
                         <RotateCw className="h-3 w-3" />
                         {t.historyRepeat}

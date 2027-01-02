@@ -40,6 +40,7 @@ export interface UserProfile {
   id?: string;
   name: string;
   phone: string; // formatted e.g. +7 (701) 123-45-67
+  homeSettlementId?: string;
 }
 
 export type DriverApprovalStatus = 'pending' | 'approved' | 'rejected';

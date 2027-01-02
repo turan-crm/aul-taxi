@@ -36,8 +36,8 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#0F1B24]">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF8ED] text-2xl">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-[#141414]">
+          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF7ED] text-2xl">
             🚕
           </div>
           <h1 className="text-lg font-extrabold">

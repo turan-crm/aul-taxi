@@ -21,6 +21,7 @@ const KEYS = {
   activeOrderId: 'aul_taxi_active_order_id',
   settings: 'aul_taxi_settings',
   driverApps: 'aul_taxi_driver_apps',
+  appMode: 'aul_taxi_app_mode',
 } as const;
 
 function safeParse<T>(raw: string | null, fallback: T): T {
@@ -110,6 +111,24 @@ export function saveDriverProfile(driver: DriverProfile): void {
 export function clearDriverProfile(): void {
   try {
     localStorage.removeItem(KEYS.driver);
+  } catch {
+    // ignore
+  }
+}
+
+export function loadAppMode(): 'passenger' | 'driver' {
+  try {
+    return localStorage.getItem(KEYS.appMode) === 'driver'
+      ? 'driver'
+      : 'passenger';
+  } catch {
+    return 'passenger';
+  }
+}
+
+export function saveAppMode(mode: 'passenger' | 'driver'): void {
+  try {
+    localStorage.setItem(KEYS.appMode, mode);
   } catch {
     // ignore
   }
